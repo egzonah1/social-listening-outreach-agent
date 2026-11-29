@@ -11,7 +11,7 @@ const SOURCES: { value: Platform; hint: string }[] = [
   { value: 'mastodon', hint: 'Searches your keywords as hashtags via the official Mastodon API' },
   { value: 'sample', hint: 'Hand-written demo posts, clearly labelled' },
 ]
-const MAX_KEYWORDS = 10
+const MAX_KEYWORDS = 20 // the server checks the same limit
 
 interface Props {
   onSubmit: (input: CampaignInput) => void
@@ -26,6 +26,7 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
   const [events, setEvents] = useState<LifeEvent[]>([])
   const [keywords, setKeywords] = useState<string[]>([])
   const [draftKeyword, setDraftKeyword] = useState('')
+  const [skipped, setSkipped] = useState<string[]>([])
   const [sources, setSources] = useState<Platform[]>(['bluesky', 'mastodon'])
   const [touched, setTouched] = useState(false)
 
@@ -37,13 +38,21 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
   const valid = !problems.name && !problems.keywords && !problems.sources
 
   function addKeywords(words: string[]) {
-    setKeywords((current) => {
-      const next = [...current]
-      for (const word of words.map((w) => w.trim()).filter((w) => w.length >= 2)) {
-        if (!next.includes(word) && next.length < MAX_KEYWORDS) next.push(word)
-      }
-      return next
-    })
+    const next = [...keywords]
+    const left: string[] = []
+    for (const word of words.map((w) => w.trim()).filter((w) => w.length >= 2)) {
+      if (next.includes(word)) continue
+      if (next.length < MAX_KEYWORDS) next.push(word)
+      else left.push(word)
+    }
+    setKeywords(next)
+    // Say which suggestions did not fit, instead of dropping them silently.
+    setSkipped(left)
+  }
+
+  function removeKeyword(word: string) {
+    setKeywords(keywords.filter((k) => k !== word))
+    setSkipped([])
   }
 
   function toggleEvent(event: LifeEvent) {
@@ -114,13 +123,19 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
                 type="button"
                 aria-label={`Remove ${word}`}
                 className="text-slate-500 hover:text-slate-900"
-                onClick={() => setKeywords(keywords.filter((k) => k !== word))}
+                onClick={() => removeKeyword(word)}
               >
                 <X className="size-3.5" />
               </button>
             </span>
           ))}
         </div>
+        {skipped.length > 0 && (
+          <p role="status" className="text-xs text-amber-800">
+            Keyword limit reached ({MAX_KEYWORDS}), so these were not added: {skipped.join(', ')}.
+            Remove a keyword to make room.
+          </p>
+        )}
         <input
           id="keyword-input"
           className={inputClass}
