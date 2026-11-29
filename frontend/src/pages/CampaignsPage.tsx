@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  ArrowLeft,
   CheckCircle2,
   Inbox,
   MessageSquareReply,
@@ -95,7 +96,14 @@ export function CampaignsPage() {
 
       {creating && (
         <Card className="p-5">
-          <h2 className="mb-4 text-base font-semibold">New campaign</h2>
+          <button
+            type="button"
+            onClick={() => setCreating(false)}
+            className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
+          >
+            <ArrowLeft className="size-4" /> Back
+          </button>
+          <h2 className="mt-2 mb-4 text-base font-semibold">New campaign</h2>
           <CampaignForm
             submitting={create.isPending}
             error={create.error}
