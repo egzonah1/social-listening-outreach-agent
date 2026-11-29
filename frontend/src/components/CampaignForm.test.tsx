@@ -92,4 +92,23 @@ describe('CampaignForm', () => {
     expect(keywords).toContain('new baby')
     expect(keywords.length).toBeGreaterThan(1) // ticking New home added its suggested keywords
   })
+
+  it("removes an event's suggested keywords when it is unticked, but keeps typed ones", async () => {
+    const { onSubmit, user } = setup()
+
+    await user.type(screen.getByLabelText('Campaign name'), 'Families')
+    await user.type(screen.getByLabelText(/Keywords and hashtags/), 'first home{Enter}')
+    await user.click(screen.getByRole('button', { name: 'New baby' }))
+    await user.click(screen.getByRole('button', { name: 'New home' }))
+    await user.click(screen.getByRole('button', { name: 'New home' }))
+    await user.click(screen.getByRole('button', { name: 'Create campaign' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        // "first home" was typed, so it stays; the other New home suggestions are gone.
+        keywords: ['first home', 'new baby', 'baby arrived', '#newborn', 'first baby'],
+        life_events: ['new_baby'],
+      }),
+    )
+  })
 })
