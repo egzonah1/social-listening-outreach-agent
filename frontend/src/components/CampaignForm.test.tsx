@@ -51,4 +51,64 @@ describe('CampaignForm', () => {
       expect.objectContaining({ sources: ['bluesky'] }),
     )
   })
+
+  it('starts from the current values when editing and saves the changes', async () => {
+    const onSubmit = vi.fn()
+    render(
+      <CampaignForm
+        initial={{
+          name: 'New parents',
+          keywords: ['new baby'],
+          life_events: ['new_baby'],
+          sources: ['sample'],
+          language: 'en',
+        }}
+        submitLabel="Save changes"
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+        submitting={false}
+        error={null}
+      />,
+    )
+    const user = userEvent.setup()
+
+    expect(screen.getByLabelText('Campaign name')).toHaveValue('New parents')
+    expect(screen.getByRole('button', { name: 'New baby' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('checkbox', { name: /Sample/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Bluesky/ })).not.toBeChecked()
+    expect(screen.queryByRole('button', { name: 'Create campaign' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'New home' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'New parents',
+        life_events: ['new_baby', 'home_purchase'],
+        sources: ['sample'],
+      }),
+    )
+    const { keywords } = onSubmit.mock.lastCall?.[0] ?? {}
+    expect(keywords).toContain('new baby')
+    expect(keywords.length).toBeGreaterThan(1) // ticking New home added its suggested keywords
+  })
+
+  it("removes an event's suggested keywords when it is unticked, but keeps typed ones", async () => {
+    const { onSubmit, user } = setup()
+
+    await user.type(screen.getByLabelText('Campaign name'), 'Families')
+    await user.type(screen.getByLabelText(/Keywords and hashtags/), 'first home{Enter}')
+    await user.click(screen.getByRole('button', { name: 'New baby' }))
+    await user.click(screen.getByRole('button', { name: 'New home' }))
+    await user.click(screen.getByRole('button', { name: 'New home' }))
+    await user.click(screen.getByRole('button', { name: 'Create campaign' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        // "first home" was typed, so it stays; the other New home suggestions are gone.
+        keywords: ['first home', 'new baby', 'baby arrived', '#newborn', 'first baby'],
+        life_events: ['new_baby'],
+      }),
+    )
+  })
 })

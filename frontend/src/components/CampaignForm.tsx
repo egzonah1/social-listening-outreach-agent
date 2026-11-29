@@ -13,7 +13,15 @@ const SOURCES: { value: Platform; hint: string }[] = [
 ]
 const MAX_KEYWORDS = 10
 
+/** Keywords suggested by any of these life events. */
+function suggestedBy(events: LifeEvent[]): Set<string> {
+  return new Set(events.flatMap((event) => KEYWORD_PRESETS[event] ?? []))
+}
+
 interface Props {
+  /** Values to start from when editing a campaign; a new campaign starts empty. */
+  initial?: CampaignInput
+  submitLabel?: string
   onSubmit: (input: CampaignInput) => void
   onCancel: () => void
   submitting: boolean
@@ -21,12 +29,25 @@ interface Props {
 }
 
 /** Validates in the browser for quick feedback; the server validates again. */
-export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
-  const [name, setName] = useState('')
-  const [events, setEvents] = useState<LifeEvent[]>([])
-  const [keywords, setKeywords] = useState<string[]>([])
+export function CampaignForm({
+  initial,
+  submitLabel = 'Create campaign',
+  onSubmit,
+  onCancel,
+  submitting,
+  error,
+}: Props) {
+  const [name, setName] = useState(initial?.name ?? '')
+  const [events, setEvents] = useState<LifeEvent[]>(initial?.life_events ?? [])
+  const [keywords, setKeywords] = useState<string[]>(initial?.keywords ?? [])
+  // Keywords the user typed in. Unticking a life event never removes these. When
+  // editing, a saved keyword no ticked event suggests must have been typed.
+  const [typed, setTyped] = useState<Set<string>>(() => {
+    const suggested = suggestedBy(initial?.life_events ?? [])
+    return new Set((initial?.keywords ?? []).filter((k) => !suggested.has(k)))
+  })
   const [draftKeyword, setDraftKeyword] = useState('')
-  const [sources, setSources] = useState<Platform[]>(['bluesky', 'mastodon'])
+  const [sources, setSources] = useState<Platform[]>(initial?.sources ?? ['bluesky', 'mastodon'])
   const [touched, setTouched] = useState(false)
 
   const problems = {
@@ -46,17 +67,41 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
     })
   }
 
+  function typeKeyword(word: string) {
+    const clean = word.trim()
+    if (clean.length < 2) return
+    setTyped((current) => new Set(current).add(clean))
+    addKeywords([clean])
+  }
+
   function toggleEvent(event: LifeEvent) {
-    const on = events.includes(event)
-    setEvents(on ? events.filter((e) => e !== event) : [...events, event])
-    if (!on) addKeywords(KEYWORD_PRESETS[event] ?? [])
+    if (!events.includes(event)) {
+      setEvents([...events, event])
+      addKeywords(KEYWORD_PRESETS[event] ?? [])
+      return
+    }
+    const remaining = events.filter((e) => e !== event)
+    setEvents(remaining)
+    // Take back this event's suggestions, unless the user typed them or another
+    // ticked event suggests them too.
+    const keep = suggestedBy(remaining)
+    const remove = new Set(
+      (KEYWORD_PRESETS[event] ?? []).filter((k) => !typed.has(k) && !keep.has(k)),
+    )
+    setKeywords((current) => current.filter((k) => !remove.has(k)))
   }
 
   function submit(e: FormEvent) {
     e.preventDefault()
     setTouched(true)
     if (!valid) return
-    onSubmit({ name: name.trim(), keywords, life_events: events, sources, language: 'en' })
+    onSubmit({
+      name: name.trim(),
+      keywords,
+      life_events: events,
+      sources,
+      language: initial?.language ?? 'en',
+    })
   }
 
   return (
@@ -114,7 +159,14 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
                 type="button"
                 aria-label={`Remove ${word}`}
                 className="text-slate-500 hover:text-slate-900"
-                onClick={() => setKeywords(keywords.filter((k) => k !== word))}
+                onClick={() => {
+                  setKeywords(keywords.filter((k) => k !== word))
+                  setTyped((current) => {
+                    const next = new Set(current)
+                    next.delete(word)
+                    return next
+                  })
+                }}
               >
                 <X className="size-3.5" />
               </button>
@@ -131,13 +183,13 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ',') {
               e.preventDefault()
-              addKeywords([draftKeyword])
+              typeKeyword(draftKeyword)
               setDraftKeyword('')
             }
           }}
           onBlur={() => {
             if (draftKeyword.trim()) {
-              addKeywords([draftKeyword])
+              typeKeyword(draftKeyword)
               setDraftKeyword('')
             }
           }}
@@ -177,7 +229,7 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
           Cancel
         </Button>
         <Button type="submit" loading={submitting}>
-          Create campaign
+          {submitLabel}
         </Button>
       </div>
     </form>

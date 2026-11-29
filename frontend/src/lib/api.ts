@@ -107,6 +107,8 @@ export const api = {
   campaigns: () => request<Campaign[]>('/campaigns'),
   campaign: (id: number) => request<Campaign>(`/campaigns/${id}`),
   createCampaign: (input: CampaignInput) => request<Campaign>('/campaigns', json(input)),
+  updateCampaign: (id: number, input: CampaignInput) =>
+    request<Campaign>(`/campaigns/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),
   deleteCampaign: (id: number) => request<void>(`/campaigns/${id}`, { method: 'DELETE' }),
 
   startRun: (campaignId: number) =>

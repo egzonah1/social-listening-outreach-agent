@@ -1,15 +1,16 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Download, Play, Trash2 } from 'lucide-react'
+import { ArrowLeft, Download, Pencil, Play, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { CampaignForm } from '../components/CampaignForm'
 import { PostRow } from '../components/PostRow'
 import { RunProgress } from '../components/RunProgress'
 import { PostListSkeleton } from '../components/Skeletons'
-import { Badge, Button, EmptyState, ErrorBox, Spinner, StatTile, selectClass } from '../components/ui'
+import { Badge, Button, Card, EmptyState, ErrorBox, Spinner, StatTile, selectClass } from '../components/ui'
 import { api } from '../lib/api'
 import { LIFE_EVENTS, PLATFORMS, POST_STATUS } from '../lib/labels'
 import { isActive } from '../lib/run'
-import type { LifeEvent, PostFilters, PostStatus } from '../lib/types'
+import type { Campaign, CampaignInput, LifeEvent, PostFilters, PostStatus } from '../lib/types'
 
 const PAGE_SIZE = 20
 const POLL_MS = 2000
@@ -19,6 +20,8 @@ export function CampaignPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [savedNote, setSavedNote] = useState<string | null>(null)
   const [filters, setFilters] = useState<PostFilters>({ sort: 'relevance' })
   const [page, setPage] = useState(0)
 
@@ -57,7 +60,24 @@ export function CampaignPage() {
 
   const start = useMutation({
     mutationFn: () => api.startRun(campaignId),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['runs', campaignId] }),
+    onSuccess: () => {
+      setSavedNote(null)
+      void queryClient.invalidateQueries({ queryKey: ['runs', campaignId] })
+    },
+  })
+  const update = useMutation({
+    mutationFn: (input: CampaignInput) => api.updateCampaign(campaignId, input),
+    onSuccess: (saved, input) => {
+      const before = campaign.data
+      queryClient.setQueryData(['campaign', campaignId], saved)
+      void queryClient.invalidateQueries({ queryKey: ['overview'] })
+      setEditing(false)
+      setSavedNote(
+        before && searchChanged(before, input)
+          ? 'Changes saved. Click Run search to look for posts with the new settings.'
+          : 'Changes saved.',
+      )
+    },
   })
   const exportCsv = useMutation({ mutationFn: () => api.exportApproved(campaignId) })
   const remove = useMutation({
@@ -92,6 +112,11 @@ export function CampaignPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">{c.name}</h1>
             <div className="mt-2 flex flex-wrap gap-1.5">
+              {c.life_events.map((event) => (
+                <Badge key={event} tone="brand">
+                  {LIFE_EVENTS[event]}
+                </Badge>
+              ))}
               {c.keywords.map((k) => (
                 <Badge key={k}>{k}</Badge>
               ))}
@@ -123,6 +148,19 @@ export function CampaignPage() {
               />
               <Button
                 variant="secondary"
+                icon={<Pencil className="size-4" />}
+                disabled={editing || running}
+                title={running ? 'Wait for the search to finish' : 'Change the name, life events, keywords or sources'}
+                onClick={() => {
+                  update.reset()
+                  setSavedNote(null)
+                  setEditing(true)
+                }}
+              >
+                Edit
+              </Button>
+              <Button
+                variant="secondary"
                 icon={<Download className="size-4" />}
                 loading={exportCsv.isPending}
                 disabled={approvedCount === 0}
@@ -142,6 +180,25 @@ export function CampaignPage() {
           )}
         </div>
       </div>
+
+      {editing && (
+        <Card className="p-5">
+          <h2 className="mb-4 text-base font-semibold">Edit campaign</h2>
+          <CampaignForm
+            initial={c}
+            submitLabel="Save changes"
+            submitting={update.isPending}
+            error={update.error}
+            onCancel={() => setEditing(false)}
+            onSubmit={(input) => update.mutate(input)}
+          />
+        </Card>
+      )}
+      {savedNote && (
+        <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-800 ring-1 ring-brand-100">
+          {savedNote}
+        </p>
+      )}
 
       {start.isError && <ErrorBox error={start.error} />}
       {exportCsv.isError && <ErrorBox error={exportCsv.error} />}
@@ -245,5 +302,15 @@ export function CampaignPage() {
         )}
       </section>
     </div>
+  )
+}
+
+/** New keywords, sources or language only find posts after another search. */
+function searchChanged(before: Campaign, after: CampaignInput): boolean {
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x))
+  return (
+    !same(before.keywords, after.keywords) ||
+    !same(before.sources, after.sources) ||
+    before.language !== after.language
   )
 }
