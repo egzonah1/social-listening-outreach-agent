@@ -11,7 +11,7 @@ const SOURCES: { value: Platform; hint: string }[] = [
   { value: 'mastodon', hint: 'Searches your keywords as hashtags via the official Mastodon API' },
   { value: 'sample', hint: 'Hand-written demo posts, clearly labelled' },
 ]
-const MAX_KEYWORDS = 10
+const MAX_KEYWORDS = 20 // the server checks the same limit
 
 /** Keywords suggested by any of these life events. */
 function suggestedBy(events: LifeEvent[]): Set<string> {
@@ -47,6 +47,7 @@ export function CampaignForm({
     return new Set((initial?.keywords ?? []).filter((k) => !suggested.has(k)))
   })
   const [draftKeyword, setDraftKeyword] = useState('')
+  const [skipped, setSkipped] = useState<string[]>([])
   const [sources, setSources] = useState<Platform[]>(initial?.sources ?? ['bluesky', 'mastodon'])
   const [touched, setTouched] = useState(false)
 
@@ -58,13 +59,26 @@ export function CampaignForm({
   const valid = !problems.name && !problems.keywords && !problems.sources
 
   function addKeywords(words: string[]) {
-    setKeywords((current) => {
-      const next = [...current]
-      for (const word of words.map((w) => w.trim()).filter((w) => w.length >= 2)) {
-        if (!next.includes(word) && next.length < MAX_KEYWORDS) next.push(word)
-      }
+    const next = [...keywords]
+    const left: string[] = []
+    for (const word of words.map((w) => w.trim()).filter((w) => w.length >= 2)) {
+      if (next.includes(word)) continue
+      if (next.length < MAX_KEYWORDS) next.push(word)
+      else left.push(word)
+    }
+    setKeywords(next)
+    // Say which suggestions did not fit, instead of dropping them silently.
+    setSkipped(left)
+  }
+
+  function removeKeyword(word: string) {
+    setKeywords(keywords.filter((k) => k !== word))
+    setTyped((current) => {
+      const next = new Set(current)
+      next.delete(word)
       return next
     })
+    setSkipped([])
   }
 
   function typeKeyword(word: string) {
@@ -89,6 +103,7 @@ export function CampaignForm({
       (KEYWORD_PRESETS[event] ?? []).filter((k) => !typed.has(k) && !keep.has(k)),
     )
     setKeywords((current) => current.filter((k) => !remove.has(k)))
+    setSkipped([])
   }
 
   function submit(e: FormEvent) {
@@ -159,20 +174,19 @@ export function CampaignForm({
                 type="button"
                 aria-label={`Remove ${word}`}
                 className="text-slate-500 hover:text-slate-900"
-                onClick={() => {
-                  setKeywords(keywords.filter((k) => k !== word))
-                  setTyped((current) => {
-                    const next = new Set(current)
-                    next.delete(word)
-                    return next
-                  })
-                }}
+                onClick={() => removeKeyword(word)}
               >
                 <X className="size-3.5" />
               </button>
             </span>
           ))}
         </div>
+        {skipped.length > 0 && (
+          <p role="status" className="text-xs text-amber-800">
+            Keyword limit reached ({MAX_KEYWORDS}), so these were not added: {skipped.join(', ')}.
+            Remove a keyword to make room.
+          </p>
+        )}
         <input
           id="keyword-input"
           className={inputClass}

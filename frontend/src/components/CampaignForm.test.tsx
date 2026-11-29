@@ -52,6 +52,24 @@ describe('CampaignForm', () => {
     )
   })
 
+  it('allows 20 keywords and says which suggestions did not fit', async () => {
+    const { user } = setup()
+    const input = screen.getByLabelText(/Keywords and hashtags/)
+
+    for (let i = 1; i <= 18; i++) await user.type(input, `word ${i}{Enter}`)
+    await user.click(screen.getByRole('button', { name: 'New baby' }))
+
+    expect(screen.getByText('Keywords and hashtags (20/20)')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Keyword limit reached (20), so these were not added: #newborn, first baby.',
+    )
+    expect(input).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Remove word 1' }))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(input).toBeEnabled()
+  })
+
   it('starts from the current values when editing and saves the changes', async () => {
     const onSubmit = vi.fn()
     render(
