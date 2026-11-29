@@ -37,6 +37,17 @@ def test_invalid_campaign_is_rejected(client: TestClient) -> None:
         assert response.status_code == 422, bad
 
 
+def test_keyword_limit_is_twenty(client: TestClient) -> None:
+    twenty = [f"keyword {i}" for i in range(20)]
+    created = create(client, keywords=twenty)
+    assert len(created["keywords"]) == 20
+
+    too_many = [*twenty, "one more"]
+    assert client.post("/api/campaigns", json={**VALID, "keywords": too_many}).status_code == 422
+    patch = client.patch(f"/api/campaigns/{created['id']}", json={"keywords": too_many})
+    assert patch.status_code == 422
+
+
 def test_patch_changes_only_sent_fields(client: TestClient) -> None:
     created = create(client)
 

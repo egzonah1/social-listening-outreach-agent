@@ -12,12 +12,16 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from app.db.enums import LifeEvent, Platform, RunStatus
 
 Keyword = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
+# Each keyword is one search per source, and every post found goes through the AI,
+# so the limit keeps a single run within the free API and AI quotas. 20 fits the
+# suggested keywords of all life events together.
+MAX_KEYWORDS = 20
 
 
 class CampaignBase(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     description: Annotated[str | None, Field(max_length=1000)] = None
-    keywords: Annotated[list[Keyword], Field(min_length=1, max_length=10)]
+    keywords: Annotated[list[Keyword], Field(min_length=1, max_length=MAX_KEYWORDS)]
     life_events: list[LifeEvent] = []
     sources: Annotated[list[Platform], Field(min_length=1)]
     language: Annotated[str | None, Field(pattern=r"^[a-z]{2}$")] = "en"
@@ -39,7 +43,7 @@ class CampaignUpdate(BaseModel):
         str | None, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)
     ] = None
     description: Annotated[str | None, Field(max_length=1000)] = None
-    keywords: Annotated[list[Keyword] | None, Field(min_length=1, max_length=10)] = None
+    keywords: Annotated[list[Keyword] | None, Field(min_length=1, max_length=MAX_KEYWORDS)] = None
     life_events: list[LifeEvent] | None = None
     sources: Annotated[list[Platform] | None, Field(min_length=1)] = None
     language: Annotated[str | None, Field(pattern=r"^[a-z]{2}$")] = None
