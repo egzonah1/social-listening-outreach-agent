@@ -14,6 +14,9 @@ const SOURCES: { value: Platform; hint: string }[] = [
 const MAX_KEYWORDS = 10
 
 interface Props {
+  /** Values to start from when editing a campaign; a new campaign starts empty. */
+  initial?: CampaignInput
+  submitLabel?: string
   onSubmit: (input: CampaignInput) => void
   onCancel: () => void
   submitting: boolean
@@ -21,12 +24,19 @@ interface Props {
 }
 
 /** Validates in the browser for quick feedback; the server validates again. */
-export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
-  const [name, setName] = useState('')
-  const [events, setEvents] = useState<LifeEvent[]>([])
-  const [keywords, setKeywords] = useState<string[]>([])
+export function CampaignForm({
+  initial,
+  submitLabel = 'Create campaign',
+  onSubmit,
+  onCancel,
+  submitting,
+  error,
+}: Props) {
+  const [name, setName] = useState(initial?.name ?? '')
+  const [events, setEvents] = useState<LifeEvent[]>(initial?.life_events ?? [])
+  const [keywords, setKeywords] = useState<string[]>(initial?.keywords ?? [])
   const [draftKeyword, setDraftKeyword] = useState('')
-  const [sources, setSources] = useState<Platform[]>(['bluesky', 'mastodon'])
+  const [sources, setSources] = useState<Platform[]>(initial?.sources ?? ['bluesky', 'mastodon'])
   const [touched, setTouched] = useState(false)
 
   const problems = {
@@ -56,7 +66,13 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
     e.preventDefault()
     setTouched(true)
     if (!valid) return
-    onSubmit({ name: name.trim(), keywords, life_events: events, sources, language: 'en' })
+    onSubmit({
+      name: name.trim(),
+      keywords,
+      life_events: events,
+      sources,
+      language: initial?.language ?? 'en',
+    })
   }
 
   return (
@@ -177,7 +193,7 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
           Cancel
         </Button>
         <Button type="submit" loading={submitting}>
-          Create campaign
+          {submitLabel}
         </Button>
       </div>
     </form>
