@@ -8,7 +8,7 @@ import { Button, ErrorBox, Field, inputClass } from './ui'
 const PICKABLE_EVENTS = Object.keys(KEYWORD_PRESETS) as LifeEvent[]
 const SOURCES: { value: Platform; hint: string }[] = [
   { value: 'bluesky', hint: 'Real public posts via the official Bluesky API' },
-  { value: 'mastodon', hint: 'Public hashtag posts via the official Mastodon API' },
+  { value: 'mastodon', hint: 'Searches your keywords as hashtags via the official Mastodon API' },
   { value: 'sample', hint: 'Hand-written demo posts, clearly labelled' },
 ]
 const MAX_KEYWORDS = 10
@@ -26,7 +26,7 @@ export function CampaignForm({ onSubmit, onCancel, submitting, error }: Props) {
   const [events, setEvents] = useState<LifeEvent[]>([])
   const [keywords, setKeywords] = useState<string[]>([])
   const [draftKeyword, setDraftKeyword] = useState('')
-  const [sources, setSources] = useState<Platform[]>(['bluesky'])
+  const [sources, setSources] = useState<Platform[]>(['bluesky', 'mastodon'])
   const [touched, setTouched] = useState(false)
 
   const problems = {

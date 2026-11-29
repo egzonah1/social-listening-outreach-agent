@@ -33,20 +33,22 @@ describe('CampaignForm', () => {
       name: 'New parents',
       keywords: ['new baby', 'baby arrived', '#newborn', '#babyboy'],
       life_events: ['new_baby'],
-      sources: ['bluesky'],
+      sources: ['bluesky', 'mastodon'],
       language: 'en',
     })
   })
-  it('can search Mastodon as well as Bluesky', async () => {
+  it('searches Bluesky and Mastodon by default, and Mastodon can be unticked', async () => {
     const { onSubmit, user } = setup()
 
     await user.type(screen.getByLabelText('Campaign name'), 'Home buyers')
     await user.type(screen.getByLabelText(/Keywords and hashtags/), '#firsthome{Enter}')
+    expect(screen.getByRole('checkbox', { name: /Bluesky/ })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: /Mastodon/ })).toBeChecked()
     await user.click(screen.getByRole('checkbox', { name: /Mastodon/ }))
     await user.click(screen.getByRole('button', { name: 'Create campaign' }))
 
     expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ sources: ['bluesky', 'mastodon'] }),
+      expect.objectContaining({ sources: ['bluesky'] }),
     )
   })
 })
