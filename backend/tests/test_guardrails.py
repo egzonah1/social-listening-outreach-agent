@@ -34,6 +34,27 @@ def test_insurance_without_disclosure_is_flagged() -> None:
     assert open_ == []
 
 
+def test_disclosure_is_recognised_with_words_in_between() -> None:
+    honest = [
+        "Huge congratulations to you both on getting married! I actually work in life "
+        "insurance, so if any questions ever come up as you build your future together, "
+        "I'm happy to help.",
+        "Congrats! I also work in insurance, happy to help.",
+        "I’m working in insurance, so ask me anything about cover.",
+        "I work for an insurance company, so feel free to ask.",
+        "I'm an agent, so feel free to ask about insurance.",
+        "I am an insurance agent, happy to answer questions.",
+    ]
+    for text in honest:
+        assert check_draft(text, Platform.BLUESKY, ENGAGE) == [], text
+
+    # Talking about someone else's job is not saying who you are.
+    hidden = check_draft(
+        "My friend works in insurance, maybe think about it.", Platform.BLUESKY, ENGAGE
+    )
+    assert any("without saying" in w for w in hidden)
+
+
 def test_sensitive_post_must_not_mention_insurance() -> None:
     warnings = check_draft(
         "I work in insurance and I'm so sorry for your loss.", Platform.BLUESKY, SUPPORTIVE

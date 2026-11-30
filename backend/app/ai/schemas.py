@@ -7,7 +7,10 @@ from pydantic import BaseModel, Field
 
 from app.db.enums import LifeEvent, OutreachRecommendation, Sensitivity
 
-Tone = Literal["warm", "helpful", "brief"]
+# "insurance" is the one style that mentions the sender's job. It is only written
+# for posts the triage marked "engage"; see app/services/drafts.py.
+Tone = Literal["warm", "helpful", "brief", "insurance"]
+TONE_ORDER: tuple[Tone, ...] = ("warm", "helpful", "brief", "insurance")
 
 
 class PostTriage(BaseModel):

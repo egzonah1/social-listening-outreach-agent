@@ -12,8 +12,8 @@ from sqlalchemy.orm import Session
 from app.ai.client import StructuredLLM, model_used
 from app.ai.guardrails import CHAR_LIMITS, check_draft
 from app.ai.prompts import DRAFT_SYSTEM, draft_user_message
-from app.ai.schemas import DraftSet
-from app.db.enums import DraftStatus, PostStatus
+from app.ai.schemas import TONE_ORDER, DraftSet, DraftVariant
+from app.db.enums import DraftStatus, OutreachRecommendation, PostStatus
 from app.db.models import AuditEvent, Draft, Post
 
 
@@ -58,7 +58,7 @@ def generate_drafts(
             model=used,
             warnings=check_draft(variant.text, post.platform, recommendation),
         )
-        for variant in result.variants
+        for variant in usable_variants(result.variants, recommendation)
     ]
     post.drafts.extend(new_drafts)
     if post.status == PostStatus.NEW:
@@ -67,6 +67,20 @@ def generate_drafts(
     audit(db, post, "drafts.generated", count=len(new_drafts), instruction=instruction)
     db.commit()
     return new_drafts
+
+
+def usable_variants(
+    variants: list[DraftVariant], recommendation: OutreachRecommendation | None
+) -> list[DraftVariant]:
+    """One draft per style, in a fixed order. The insurance draft is only kept for
+    posts marked "engage", even if the model wrote one anyway. If the model left
+    it out, the other drafts are still saved."""
+    by_tone: dict[str, DraftVariant] = {}
+    for variant in variants:
+        by_tone.setdefault(variant.tone, variant)
+    if recommendation != OutreachRecommendation.ENGAGE:
+        by_tone.pop("insurance", None)
+    return [by_tone[tone] for tone in TONE_ORDER if tone in by_tone]
 
 
 def edit_draft(db: Session, draft: Draft, text: str) -> Draft:

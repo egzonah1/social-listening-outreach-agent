@@ -91,7 +91,6 @@ export function PostPage() {
   const limit = CHAR_LIMITS[p.platform]
   const drafts = p.drafts
   const hasApproved = drafts.some((d) => d.status === 'approved')
-  const draftBusy = saveDraft.isPending || approve.isPending || reject.isPending
   const actionError =
     generate.error ?? saveDraft.error ?? approve.error ?? reject.error ?? replied.error ?? dismiss.error ?? remove.error
   const closed = p.status === 'replied' || p.status === 'dismissed'
@@ -223,10 +222,9 @@ export function PostPage() {
               key={`${draft.id}-${draft.updated_at}`}
               draft={draft}
               limit={limit}
-              busy={draftBusy}
               onSave={(text) => saveDraft.mutateAsync({ id: draft.id, text })}
-              onApprove={() => approve.mutate(draft.id)}
-              onReject={() => reject.mutate(draft.id)}
+              onApprove={() => approve.mutateAsync(draft.id)}
+              onReject={() => reject.mutateAsync(draft.id)}
             />
           ))}
 

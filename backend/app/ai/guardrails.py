@@ -31,7 +31,13 @@ PRESSURE_PHRASES = (
     "discount",
 )
 INSURANCE_WORDS = ("insurance", "policy", "policies", "coverage", "cover you", "premium")
-DISCLOSURE_PHRASES = ("i work in", "i work at", "i work with", "i'm an agent", "i am an agent")
+# Saying who you are: "I work in", "I actually work in", "I'm working at", "I work for",
+# "I'm an agent", "I am an insurance agent". Up to two words may sit between "I" and "work".
+DISCLOSURE_PATTERN = re.compile(
+    r"\bi(?:'m| am)?(?:\s+\w+){0,2}?\s+work(?:ing)?\s+(?:in|at|for|with)\b"
+    r"|\bi(?:'m| am)\s+an?\s+(?:\w+\s+)?agent\b",
+    re.IGNORECASE,
+)
 URL_PATTERN = re.compile(r"https?://|www\.", re.IGNORECASE)
 MONEY_PATTERN = re.compile(r"[$€£]\s?\d|\d+\s?%")
 
@@ -59,6 +65,7 @@ def check_draft(
         warnings.append("The AI recommended not contacting this person.")
     if recommendation == OutreachRecommendation.SUPPORTIVE_ONLY and mentions_insurance:
         warnings.append("This is a sensitive post: remove any mention of insurance.")
-    if mentions_insurance and not any(p in lowered for p in DISCLOSURE_PHRASES):
+    # Models often write a curly apostrophe (I’m); treat it like a straight one.
+    if mentions_insurance and not DISCLOSURE_PATTERN.search(lowered.replace("’", "'")):
         warnings.append("Mentions insurance without saying you work in it.")
     return warnings
