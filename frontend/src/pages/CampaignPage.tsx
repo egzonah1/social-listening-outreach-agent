@@ -114,13 +114,13 @@ export function CampaignPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link to="/" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">
+      <div className="page-hero pb-2">
+        <Link to="/" className="back-link inline-flex items-center gap-1 text-sm">
           <ArrowLeft className="size-4" /> Campaigns
         </Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{c.name}</h1>
+            <h1>{c.name}</h1>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {c.life_events.map((event) => (
                 <Badge key={event} tone="brand">
@@ -138,7 +138,7 @@ export function CampaignPage() {
             </div>
           </div>
           {confirmDelete ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-900 ring-1 ring-red-200">
+            <div className="on-light flex flex-wrap items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-900 ring-1 ring-red-200">
               Delete "{c.name}" and its {s?.total_posts ?? 0} posts? This can't be undone.
               <Button size="sm" variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>
                 Yes, delete campaign
@@ -225,9 +225,9 @@ export function CampaignPage() {
       )}
 
       <section className="space-y-3" aria-labelledby="inbox-title">
-        <div className="flex flex-wrap items-end gap-3">
-          <h2 id="inbox-title" className="mr-auto text-lg font-semibold">
-            Review inbox <span className="text-sm font-normal text-slate-500">({total})</span>
+        <div className="glass-card flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3">
+          <h2 id="inbox-title" className="mr-auto font-display text-lg font-extrabold text-ink">
+            Review inbox <span className="font-sans text-sm font-normal text-ink-muted">({total})</span>
           </h2>
           {hasPosts && (
             <>
@@ -266,7 +266,7 @@ export function CampaignPage() {
                 <option value="relevance">Most relevant first</option>
                 <option value="newest">Newest first</option>
               </select>
-              <label className="flex items-center gap-2 text-sm text-slate-600">
+              <label className="flex items-center gap-2 text-sm text-ink">
                 <input
                   type="checkbox"
                   className="accent-brand-700"

@@ -51,9 +51,9 @@ export function BlockedAuthorsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">Blocked authors</h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-500">
+      <div className="page-hero pt-2 pb-4">
+        <h1>Blocked authors</h1>
+        <p className="mt-1 max-w-2xl text-sm">
           People on this list are never shown again, in any campaign. Adding someone deletes the posts of theirs the app
           has collected. Only the handle is kept, never what they wrote.
         </p>

@@ -59,8 +59,8 @@ export const SENSITIVITY: Record<Sensitivity, { label: string; tone: Tone }> = {
 }
 
 export const POST_STATUS: Record<PostStatus, { label: string; tone: Tone }> = {
-  new: { label: 'New', tone: 'blue' },
-  drafted: { label: 'Drafted', tone: 'violet' },
+  new: { label: 'New', tone: 'slate' },
+  drafted: { label: 'Drafted', tone: 'blue' },
   approved: { label: 'Approved', tone: 'green' },
   replied: { label: 'Replied', tone: 'slate' },
   dismissed: { label: 'Dismissed', tone: 'slate' },

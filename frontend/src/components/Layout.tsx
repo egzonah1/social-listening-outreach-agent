@@ -1,30 +1,34 @@
 import { useQuery } from '@tanstack/react-query'
-import { Radar, ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { api } from '../lib/api'
 import { AccessGate } from './AccessGate'
+import { LifeOrbit } from './LifeOrbit'
 import { Spinner } from './ui'
 
 function navClass({ isActive }: { isActive: boolean }) {
   return isActive
-    ? 'rounded-md bg-slate-100 px-2.5 py-1.5 text-sm font-medium text-slate-900'
-    : 'rounded-md px-2.5 py-1.5 text-sm text-slate-500 hover:text-slate-900'
+    ? 'whitespace-nowrap border-b-2 border-glow py-1 text-sm font-medium text-night'
+    : 'whitespace-nowrap border-b-2 border-transparent py-1 text-sm text-night/75 hover:text-night'
 }
 
 export function Layout() {
   const meta = useQuery({ queryKey: ['meta'], queryFn: api.meta, staleTime: Infinity })
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">
-            <span className="grid size-8 place-items-center rounded-lg bg-brand-700 text-white">
-              <Radar className="size-4" aria-hidden />
-            </span>
+    <div className="app-shell relative flex min-h-screen flex-col overflow-x-clip">
+      <LifeOrbit className="corner-orbit" />
+
+      <header className="relative z-10">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
+          <Link
+            to="/"
+            className="flex items-center gap-2 whitespace-nowrap font-display text-base font-extrabold text-night sm:text-lg"
+          >
+            <span className="logo-dot" aria-hidden />
             Outreach Agent
           </Link>
-          <nav className="ml-1 flex gap-1 sm:ml-4">
+          <nav className="ml-1 flex gap-3 sm:ml-7 sm:gap-5" aria-label="Main">
             <NavLink to="/" end className={navClass}>
               Overview
             </NavLink>
@@ -33,7 +37,7 @@ export function Layout() {
             </NavLink>
           </nav>
           <span
-            className="ml-auto hidden items-center gap-1.5 rounded-full sm:inline-flex bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-800 ring-1 ring-brand-100"
+            className="ml-auto hidden items-center gap-1.5 rounded-full bg-[rgba(6,16,28,0.55)] px-2.5 py-1 text-xs font-medium text-night ring-1 ring-white/25 backdrop-blur sm:inline-flex"
             title="Every reply is written for a person to review. Nothing is posted automatically."
           >
             <ShieldCheck className="size-3.5" aria-hidden />
@@ -42,7 +46,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-10 sm:px-6">
         {meta.isPending ? (
           <Spinner />
         ) : (
@@ -53,8 +57,8 @@ export function Layout() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-xs text-slate-500 sm:px-6">
+      <footer className="relative z-10 border-t border-[rgba(20,40,80,0.1)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 text-xs text-ink-muted sm:px-6">
           <span className="inline-flex items-center gap-1">
             <ShieldCheck className="size-3.5" aria-hidden />
             Only public posts from official APIs. Nothing is ever posted automatically.

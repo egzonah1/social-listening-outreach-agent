@@ -17,7 +17,7 @@ export function ProgressSteps({ post }: { post: PostDetail }) {
   const steps = stopped ? [...STEPS.slice(0, 2), stopped] : STEPS
 
   return (
-    <ol className="flex items-center gap-1 overflow-x-auto rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200" aria-label="Progress">
+    <ol className="flex items-center gap-1 overflow-x-auto glass-card rounded-2xl px-4 py-3" aria-label="Progress">
       {steps.map((label, i) => {
         const isStop = stopped !== null && i === steps.length - 1
         const complete = !isStop && i < done

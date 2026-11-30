@@ -3,6 +3,7 @@ import { KeyRound } from 'lucide-react'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { ACCESS_DENIED_EVENT, clearAccessCode, getAccessCode, setAccessCode } from '../lib/access'
 import { ApiError, api } from '../lib/api'
+import { LifeOrbit } from './LifeOrbit'
 import { Button, Card, Field, inputClass } from './ui'
 
 /** Shows the app only after a valid access code, when the server asks for one. */
@@ -48,13 +49,14 @@ export function AccessGate({ required, children }: { required: boolean; children
   }
 
   return (
-    <div className="mx-auto mt-10 max-w-sm">
-      <Card className="p-6">
+    <div className="access-gate mx-auto max-w-sm">
+      <LifeOrbit className="access-orbit" />
+      <Card className="relative p-6">
         <div className="mb-4 flex items-center gap-2">
           <KeyRound className="size-5 text-brand-700" aria-hidden />
-          <h1 className="text-lg font-semibold text-slate-900">Enter access code</h1>
+          <h1 className="font-display text-xl font-extrabold text-ink">Enter access code</h1>
         </div>
-        <p className="mb-4 text-sm text-slate-600">
+        <p className="mb-4 text-sm text-ink-muted">
           This demo is private. Use the access code you received with the link.
         </p>
         <form onSubmit={submit} className="space-y-4">

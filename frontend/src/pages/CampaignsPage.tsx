@@ -66,10 +66,10 @@ export function CampaignsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="page-hero flex flex-wrap items-end justify-between gap-3 pt-2 pb-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1>Overview</h1>
+          <p className="mt-1 text-sm">
             Find people talking about big life moments, and answer them with care.
           </p>
         </div>
@@ -82,13 +82,13 @@ export function CampaignsPage() {
 
       <ol className="grid gap-3 sm:grid-cols-3">
         {STEPS.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+          <li key={title} className="glass-card tilt flex gap-3 rounded-2xl p-4">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
               <Icon className="size-4.5" aria-hidden />
             </span>
             <div>
-              <p className="text-sm font-semibold text-slate-900">{title}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{text}</p>
+              <p className="text-sm font-semibold text-ink">{title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">{text}</p>
             </div>
           </li>
         ))}
@@ -99,7 +99,7 @@ export function CampaignsPage() {
           <button
             type="button"
             onClick={() => setCreating(false)}
-            className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
+            className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink"
           >
             <ArrowLeft className="size-4" /> Back
           </button>
@@ -137,9 +137,9 @@ export function CampaignsPage() {
       )}
 
       {empty && !creating && (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-          <h2 className="text-base font-semibold text-slate-900">Start your first campaign</h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+        <div className="glass-card rounded-2xl border-dashed px-6 py-12 text-center">
+          <h2 className="font-display text-lg font-extrabold text-ink">Start your first campaign</h2>
+          <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">
             Pick a life event such as "New baby" and we'll suggest keywords. Try "Sample data" as
             the source for a quick, reliable first run.
           </p>
@@ -153,7 +153,7 @@ export function CampaignsPage() {
 
       {data && !empty && (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold">Campaigns ({data.campaigns.length})</h2>
+          <h2 className="font-display text-lg font-extrabold text-ink">Campaigns ({data.campaigns.length})</h2>
           <ul className="grid gap-3 lg:grid-cols-2">
             {data.campaigns.map((summary) => (
               <CampaignCard key={summary.campaign.id} summary={summary} />
@@ -180,16 +180,16 @@ function CampaignCard({ summary }: { summary: CampaignSummary }) {
 
   return (
     <li>
-      <Card className="flex h-full flex-col p-4 transition hover:ring-brand-600/50">
+      <Card tilt className="flex h-full flex-col p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Link
               to={`/campaigns/${campaign.id}`}
-              className="font-semibold text-slate-900 hover:text-brand-700"
+              className="font-display text-[17px] font-extrabold text-ink hover:text-brand-700"
             >
               {campaign.name}
             </Link>
-            <p className="mt-0.5 truncate text-sm text-slate-500">{campaign.keywords.join(' · ')}</p>
+            <p className="mt-0.5 truncate text-sm text-ink-muted">{campaign.keywords.join(' · ')}</p>
           </div>
           <div className="flex shrink-0 flex-wrap justify-end gap-1">
             {campaign.life_events.map((event) => (
@@ -200,14 +200,14 @@ function CampaignCard({ summary }: { summary: CampaignSummary }) {
           </div>
         </div>
 
-        <dl className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-3 text-center">
+        <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-brand-50 p-3 text-center">
           <Mini label="Posts" value={summary.posts} />
           <Mini label="To review" value={summary.to_review} strong={summary.to_review > 0} />
           <Mini label="Approved" value={summary.approved + summary.replied} />
         </dl>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-xs text-slate-500">
+          <p className="flex items-center gap-1.5 text-xs text-ink-muted">
             <span
               className={
                 running
@@ -241,7 +241,7 @@ function CampaignCard({ summary }: { summary: CampaignSummary }) {
             </Button>
             <Link
               to={`/campaigns/${campaign.id}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-2.5 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-800"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-700 px-2.5 py-1.5 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(31,111,224,0.25)] hover:bg-brand-800"
             >
               <Inbox className="size-3.5" aria-hidden />
               Open inbox
@@ -261,8 +261,14 @@ function CampaignCard({ summary }: { summary: CampaignSummary }) {
 function Mini({ label, value, strong = false }: { label: string; value: number; strong?: boolean }) {
   return (
     <div>
-      <dt className="text-[11px] uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className={strong ? 'text-lg font-semibold text-brand-700' : 'text-lg font-semibold text-slate-800'}>
+      <dt className="text-[11px] uppercase tracking-wide text-ink-muted">{label}</dt>
+      <dd
+        className={
+          strong
+            ? 'font-display text-xl font-extrabold text-brand-700'
+            : 'font-display text-xl font-extrabold text-number'
+        }
+      >
         {value}
       </dd>
     </div>

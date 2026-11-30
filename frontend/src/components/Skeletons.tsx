@@ -22,7 +22,7 @@ export function OverviewSkeleton() {
     <Loading label="Loading overview…">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
+          <div key={i} className="glass-card rounded-2xl p-4">
             <Skeleton className="h-3 w-24" />
             <Skeleton className="mt-3 h-7 w-12" />
           </div>
@@ -30,7 +30,7 @@ export function OverviewSkeleton() {
       </div>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {[0, 1].map((i) => (
-          <div key={i} className="rounded-xl bg-white p-5 ring-1 ring-slate-200">
+          <div key={i} className="glass-card rounded-2xl p-5">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="mt-2 h-3 w-56" />
             <div className="mt-4 grid grid-cols-3 gap-2">
@@ -50,7 +50,7 @@ export function PostListSkeleton({ rows = 4 }: { rows?: number }) {
     <Loading label="Loading posts…">
       <ul className="grid gap-3">
         {Array.from({ length: rows }, (_, i) => (
-          <li key={i} className="flex gap-3 rounded-xl bg-white p-4 ring-1 ring-slate-200">
+          <li key={i} className="flex gap-3 glass-card rounded-2xl p-4">
             <Skeleton className="size-9 shrink-0 rounded-full" />
             <div className="flex-1">
               <Skeleton className="h-4 w-48" />

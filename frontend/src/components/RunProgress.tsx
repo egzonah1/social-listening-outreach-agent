@@ -37,7 +37,7 @@ export function RunProgress({ run }: { run: SearchRun }) {
 
       <dl className="mt-3 grid gap-2 sm:grid-cols-3">
         {steps.map((step) => (
-          <div key={step.label} className="rounded-lg bg-slate-50 px-3 py-2">
+          <div key={step.label} className="rounded-xl bg-brand-50 px-3 py-2">
             <dt className="text-xs text-slate-500">{step.label}</dt>
             <dd className="text-sm font-medium text-slate-900">{step.value}</dd>
           </div>

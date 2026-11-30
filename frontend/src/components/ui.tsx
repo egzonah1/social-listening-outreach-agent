@@ -9,10 +9,10 @@ import type { Tone } from '../lib/labels'
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 shadow-sm',
-  secondary: 'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50 shadow-sm',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-  danger: 'bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50',
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 shadow-[0_6px_18px_rgba(31,111,224,0.25)]',
+  secondary: 'bg-transparent text-ink ring-1 ring-inset ring-[rgba(20,40,80,0.18)] hover:bg-white/70',
+  ghost: 'text-ink-muted hover:bg-white/70 hover:text-ink',
+  danger: 'bg-transparent text-danger ring-1 ring-inset ring-[rgba(180,35,60,0.3)] hover:bg-red-50',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -36,7 +36,7 @@ export function Button({
     <button
       type="button"
       className={clsx(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors',
+        'inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm',
         VARIANTS[variant],
@@ -44,6 +44,7 @@ export function Button({
       )}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      data-variant={variant}
       {...props}
     >
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : icon}
@@ -53,13 +54,13 @@ export function Button({
 }
 
 const TONES: Record<Tone, string> = {
-  slate: 'bg-slate-100 text-slate-700 ring-slate-200',
-  blue: 'bg-blue-50 text-blue-700 ring-blue-200',
-  green: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  amber: 'bg-amber-50 text-amber-800 ring-amber-200',
-  red: 'bg-red-50 text-red-700 ring-red-200',
-  violet: 'bg-violet-50 text-violet-700 ring-violet-200',
-  brand: 'bg-brand-50 text-brand-800 ring-brand-100',
+  slate: 'bg-[#eef0f4] text-[#3d4556] ring-transparent',
+  blue: 'bg-[#e1eeff] text-[#1653ad] ring-transparent',
+  green: 'bg-[#dcf6ea] text-[#0f6e4c] ring-transparent',
+  amber: 'bg-[#fff1d6] text-[#8a5500] ring-transparent',
+  red: 'bg-[#fde4ee] text-[#a3305f] ring-transparent',
+  violet: 'bg-[#ece6ff] text-[#5b3cc4] ring-transparent',
+  brand: 'bg-[#e1eeff] text-[#1653ad] ring-transparent',
 }
 
 export function Badge({
@@ -74,8 +75,9 @@ export function Badge({
   return (
     <span
       title={title}
+      data-tone={tone}
       className={clsx(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset',
         TONES[tone],
       )}
     >
@@ -84,17 +86,22 @@ export function Badge({
   )
 }
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <section className={clsx('rounded-xl bg-white shadow-sm ring-1 ring-slate-200', className)}>
-      {children}
-    </section>
-  )
+/** A glass card. `tilt` adds the small 3D tilt on hover; leave it off for forms. */
+export function Card({
+  children,
+  className,
+  tilt = false,
+}: {
+  children: ReactNode
+  className?: string
+  tilt?: boolean
+}) {
+  return <section className={clsx('glass-card rounded-2xl', tilt && 'tilt', className)}>{children}</section>
 }
 
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center gap-2 py-8 text-sm text-slate-500">
+    <div role="status" className="flex items-center gap-2 py-8 text-sm text-ink-muted">
       <Loader2 className="size-4 animate-spin" aria-hidden />
       {label}
     </div>
@@ -129,9 +136,9 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-      {children && <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">{children}</p>}
+    <div className="glass-card rounded-2xl border-dashed px-6 py-12 text-center">
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
+      {children && <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
@@ -152,21 +159,21 @@ export function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={htmlFor} className="block text-sm font-semibold text-ink">
         {label}
       </label>
       {children}
       {error ? (
         <p className="text-xs text-red-700">{error}</p>
       ) : (
-        hint && <p className="text-xs text-slate-500">{hint}</p>
+        hint && <p className="text-xs text-ink-muted">{hint}</p>
       )}
     </div>
   )
 }
 
 const fieldBase =
-  'rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-600'
+  'rounded-[10px] border-0 bg-white px-3 py-2 text-sm text-ink ring-1 ring-inset ring-[rgba(20,40,80,0.18)] placeholder:text-slate-500 focus:ring-2 focus:ring-inset focus:ring-brand-700'
 
 export const inputClass = `block w-full ${fieldBase}`
 export const selectClass = `w-auto ${fieldBase}`
@@ -184,15 +191,15 @@ export function StatTile({
   highlight?: boolean
 }) {
   return (
-    <Card className="px-4 py-3">
-      <p className="flex items-center gap-1.5 text-xs text-slate-500">
+    <Card tilt className="px-4 py-3">
+      <p className="flex items-center gap-1.5 text-xs text-ink-muted">
         {icon}
         {label}
       </p>
       <p
         className={clsx(
-          'mt-0.5 text-2xl font-semibold tabular-nums',
-          highlight && value > 0 ? 'text-brand-700' : 'text-slate-900',
+          'mt-0.5 font-display text-[26px] font-extrabold tabular-nums',
+          highlight && value > 0 ? 'text-brand-700' : 'text-number',
         )}
       >
         {value}
@@ -202,12 +209,12 @@ export function StatTile({
 }
 
 const AVATAR_COLORS = [
-  'bg-teal-100 text-teal-800',
-  'bg-sky-100 text-sky-800',
-  'bg-violet-100 text-violet-800',
-  'bg-amber-100 text-amber-800',
-  'bg-rose-100 text-rose-800',
-  'bg-emerald-100 text-emerald-800',
+  'bg-gradient-to-br from-[#1f8fd6] to-[#1653ad] text-white',
+  'bg-gradient-to-br from-[#7aa7ff] to-[#1653ad] text-white',
+  'bg-gradient-to-br from-[#ffd08a] to-[#d9822b] text-[#2a1600]',
+  'bg-gradient-to-br from-[#ffc6dc] to-[#e889b0] text-[#3b0a20]',
+  'bg-gradient-to-br from-[#b7f5c9] to-[#2f9e6a] text-[#06281a]',
+  'bg-gradient-to-br from-[#9feaff] to-[#2a8fb8] text-[#04131f]',
 ]
 
 /** Initials in a coloured circle. The same name always gets the same colour. */
