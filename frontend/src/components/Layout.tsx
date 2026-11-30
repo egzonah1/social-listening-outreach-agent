@@ -8,8 +8,8 @@ import { Spinner } from './ui'
 
 function navClass({ isActive }: { isActive: boolean }) {
   return isActive
-    ? 'border-b-2 border-glow py-1 text-sm font-medium text-night'
-    : 'border-b-2 border-transparent py-1 text-sm text-night/75 hover:text-night'
+    ? 'whitespace-nowrap border-b-2 border-glow py-1 text-sm font-medium text-night'
+    : 'whitespace-nowrap border-b-2 border-transparent py-1 text-sm text-night/75 hover:text-night'
 }
 
 export function Layout() {
@@ -20,12 +20,15 @@ export function Layout() {
       <LifeOrbit className="corner-orbit" />
 
       <header className="relative z-10">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-extrabold text-night">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
+          <Link
+            to="/"
+            className="flex items-center gap-2 whitespace-nowrap font-display text-base font-extrabold text-night sm:text-lg"
+          >
             <span className="logo-dot" aria-hidden />
             Outreach Agent
           </Link>
-          <nav className="ml-3 flex gap-4 sm:ml-7 sm:gap-5" aria-label="Main">
+          <nav className="ml-1 flex gap-3 sm:ml-7 sm:gap-5" aria-label="Main">
             <NavLink to="/" end className={navClass}>
               Overview
             </NavLink>
