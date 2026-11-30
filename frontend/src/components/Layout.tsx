@@ -37,7 +37,7 @@ export function Layout() {
             </NavLink>
           </nav>
           <span
-            className="ml-auto hidden items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-night ring-1 ring-white/25 backdrop-blur sm:inline-flex"
+            className="ml-auto hidden items-center gap-1.5 rounded-full bg-[rgba(6,16,28,0.55)] px-2.5 py-1 text-xs font-medium text-night ring-1 ring-white/25 backdrop-blur sm:inline-flex"
             title="Every reply is written for a person to review. Nothing is posted automatically."
           >
             <ShieldCheck className="size-3.5" aria-hidden />

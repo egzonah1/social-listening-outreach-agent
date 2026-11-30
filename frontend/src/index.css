@@ -143,10 +143,12 @@ body {
 .corner-orbit {
   position: absolute;
   z-index: 0;
-  top: -110px;
-  right: -40px;
-  width: 440px;
-  height: 440px;
+  top: -140px;
+  /* Line the planet up with the content's right edge, so the whole orbit stays
+     on screen instead of running off the window edge. */
+  right: max(8px, calc((100vw - 72rem) / 2));
+  width: 550px;
+  height: 550px;
   pointer-events: none;
 }
 
@@ -165,6 +167,10 @@ body {
 
 @media (max-width: 759px) {
   .corner-orbit {
+    top: -110px;
+    right: -40px;
+    width: 440px;
+    height: 440px;
     opacity: 0.45;
     transform: scale(0.6);
     transform-origin: top right;
