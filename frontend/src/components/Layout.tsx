@@ -29,7 +29,7 @@ export function Layout() {
               Overview
             </NavLink>
             <NavLink to="/do-not-contact" className={navClass}>
-              Do not contact
+              Blocked authors
             </NavLink>
           </nav>
           <span

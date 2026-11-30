@@ -44,6 +44,7 @@ describe('BlockedAuthorsPage', () => {
     const user = setup()
 
     expect(await screen.findByText('Nobody on the list')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Blocked authors' })).toBeInTheDocument()
     await user.type(screen.getByLabelText('Handle'), '@maya.bsky.social')
     await user.type(screen.getByLabelText('Reason (optional)'), 'asked by email')
     await user.click(screen.getByRole('button', { name: 'Add to list' }))
