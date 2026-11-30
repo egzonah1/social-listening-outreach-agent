@@ -128,6 +128,52 @@ body {
   box-shadow: none;
 }
 
+/* The small glowing planet in the logo. */
+.logo-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #e2fbff, #4fd8ff 45%, #061a3a);
+  box-shadow: 0 0 12px rgba(79, 216, 255, 0.6);
+}
+
+/* The Life orbit behind the header, partly off the right edge. */
+.corner-orbit {
+  position: absolute;
+  z-index: 0;
+  top: -110px;
+  right: -40px;
+  width: 440px;
+  height: 440px;
+  pointer-events: none;
+}
+
+/* The access code page shows its own, bigger planet. */
+.app-shell:has(.access-gate) .corner-orbit {
+  display: none;
+}
+
+.access-orbit {
+  display: block;
+  width: min(420px, 100%);
+  height: auto;
+  margin: -24px auto -60px;
+  pointer-events: none;
+}
+
+@media (max-width: 759px) {
+  .corner-orbit {
+    opacity: 0.45;
+    transform: scale(0.6);
+    transform-origin: top right;
+  }
+
+  .access-orbit {
+    width: min(300px, 80%);
+    margin-bottom: -40px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
