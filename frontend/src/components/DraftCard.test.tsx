@@ -56,4 +56,21 @@ describe('DraftCard', () => {
     expect(screen.queryByLabelText('warm reply')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy text' })).toBeInTheDocument()
   })
+
+  it('labels the insurance draft so it is clear which reply mentions your job', () => {
+    render(
+      <DraftCard
+        draft={{ ...draft, tone: 'insurance', warnings: [] }}
+        limit={300}
+        busy={false}
+        onSave={vi.fn()}
+        onApprove={vi.fn()}
+        onReject={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'With insurance' })).toBeInTheDocument()
+    expect(screen.getByText('Mentions that you work in insurance')).toBeInTheDocument()
+    expect(screen.getByLabelText('insurance reply')).toBeInTheDocument()
+  })
 })

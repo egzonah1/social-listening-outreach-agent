@@ -1,15 +1,17 @@
 import clsx from 'clsx'
-import { AlertTriangle, Check, Copy, Heart, Lightbulb, MessageCircle, X, Zap } from 'lucide-react'
+import { AlertTriangle, Check, Copy, Heart, Lightbulb, MessageCircle, ShieldCheck, X, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Badge, Button } from './ui'
 import type { Draft } from '../lib/types'
 
-// An icon and a one-line hint for each reply style, so the three drafts are easy to tell apart.
-const TONES: Record<string, { icon: typeof Heart; hint: string }> = {
-  warm: { icon: Heart, hint: 'Personal and kind' },
-  helpful: { icon: Lightbulb, hint: 'Offers help, says who you are' },
-  brief: { icon: Zap, hint: 'Short and light' },
-  supportive: { icon: Heart, hint: 'Kindness only, no offer' },
+// A name, an icon and a one-line hint for each reply style, so the drafts are easy to tell apart.
+// Only the "insurance" draft mentions the sender's job; the others are purely friendly.
+const TONES: Record<string, { label: string; icon: typeof Heart; hint: string }> = {
+  warm: { label: 'Warm', icon: Heart, hint: 'Personal and kind' },
+  helpful: { label: 'Helpful', icon: Lightbulb, hint: 'Practical and supportive' },
+  brief: { label: 'Brief', icon: Zap, hint: 'Short and light' },
+  insurance: { label: 'With insurance', icon: ShieldCheck, hint: 'Mentions that you work in insurance' },
+  supportive: { label: 'Supportive', icon: Heart, hint: 'Kindness only, no offer' },
 }
 
 interface Props {
@@ -55,7 +57,7 @@ export function DraftCard({ draft, limit, busy, onSave, onApprove, onReject }: P
     >
       <header className="mb-2 flex items-center gap-2">
         <ToneIcon className="size-4 text-brand-700" aria-hidden />
-        <h3 className="text-sm font-semibold capitalize">{draft.tone}</h3>
+        <h3 className="text-sm font-semibold">{toneInfo?.label ?? draft.tone}</h3>
         {toneInfo && <span className="hidden text-xs text-slate-400 sm:inline">{toneInfo.hint}</span>}
         {draft.status === 'approved' && <Badge tone="green">Approved</Badge>}
         {draft.status === 'rejected' && <Badge>Rejected</Badge>}
