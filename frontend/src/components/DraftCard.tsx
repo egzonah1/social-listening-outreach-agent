@@ -17,8 +17,6 @@ const TONES: Record<string, { label: string; icon: typeof Heart; hint: string }>
 interface Props {
   draft: Draft
   limit: number
-  /** True while any draft on the page is being saved, approved or rejected. */
-  busy: boolean
   onSave: (text: string) => Promise<unknown>
   onApprove: () => Promise<unknown>
   onReject: () => Promise<unknown>
@@ -30,12 +28,13 @@ type Action = 'approve' | 'reject' | 'save'
  * One suggested reply. The person can edit it; the server re-runs the
  * guardrail checks on every save and returns fresh warnings.
  */
-export function DraftCard({ draft, limit, busy, onSave, onApprove, onReject }: Props) {
+export function DraftCard({ draft, limit, onSave, onApprove, onReject }: Props) {
   const [text, setText] = useState(draft.text)
   const [copied, setCopied] = useState(false)
-  // Which button on this card was clicked, so only that one shows a spinner.
-  // While any draft is busy, the other cards' buttons are only disabled.
+  // Which button on this card was clicked. Only this card shows a spinner and waits;
+  // the other drafts stay usable, because several replies may be approved.
   const [action, setAction] = useState<Action | null>(null)
+  const working = action !== null
   const editable = draft.status === 'suggested'
   const dirty = text !== draft.text
   const tooLong = text.length > limit
@@ -121,7 +120,7 @@ export function DraftCard({ draft, limit, busy, onSave, onApprove, onReject }: P
               icon={<Check className="size-3.5" />}
               loading={action === 'approve'}
               onClick={() => void approve()}
-              disabled={busy || tooLong || !text.trim()}
+              disabled={working || tooLong || !text.trim()}
             >
               Approve
             </Button>
@@ -130,7 +129,7 @@ export function DraftCard({ draft, limit, busy, onSave, onApprove, onReject }: P
                 size="sm"
                 variant="secondary"
                 loading={action === 'save'}
-                disabled={busy}
+                disabled={working}
                 onClick={() => void run('save', () => onSave(text))}
               >
                 Save edit
@@ -141,7 +140,7 @@ export function DraftCard({ draft, limit, busy, onSave, onApprove, onReject }: P
               variant="ghost"
               icon={<X className="size-3.5" />}
               loading={action === 'reject'}
-              disabled={busy}
+              disabled={working}
               onClick={() => void run('reject', onReject)}
             >
               Reject
