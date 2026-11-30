@@ -99,7 +99,9 @@ def _triage_run_posts(db: Session, run: SearchRun, ai: StructuredLLM | None, mod
         .order_by(Post.posted_at.desc())
     ).all()
     try:
-        run.posts_analyzed = triage_posts(db, pending, ai, model)
+        run.posts_analyzed = triage_posts(
+            db, pending, ai, model, on_progress=lambda done: setattr(run, "posts_analyzed", done)
+        )
     except AIError as exc:
         logger.warning("Triage failed for run %s: %s", run.id, exc)
         run.triage_error = str(exc)

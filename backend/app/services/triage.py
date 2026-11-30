@@ -6,7 +6,7 @@ model says.
 """
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from sqlalchemy.orm import Session
 
@@ -30,8 +30,18 @@ def apply_safety_rules(result: PostTriage) -> PostTriage:
     return result
 
 
-def triage_posts(db: Session, posts: Sequence[Post], ai: StructuredLLM, model: str) -> int:
-    """Analyse posts in batches and save the results. Returns how many were analysed."""
+def triage_posts(
+    db: Session,
+    posts: Sequence[Post],
+    ai: StructuredLLM,
+    model: str,
+    on_progress: Callable[[int], None] | None = None,
+) -> int:
+    """Analyse posts in batches and save the results. Returns how many were analysed.
+
+    `on_progress` is called with the running total after each batch, before it is
+    saved, so a search can show how far the sorting has come.
+    """
     analysed = 0
     for start in range(0, len(posts), BATCH_SIZE):
         batch = list(posts[start : start + BATCH_SIZE])
@@ -52,6 +62,8 @@ def triage_posts(db: Session, posts: Sequence[Post], ai: StructuredLLM, model: s
             analysed += 1
         if by_id:
             logger.warning("Triage skipped post ids %s", sorted(by_id))
+        if on_progress:
+            on_progress(analysed)
         db.commit()
     return analysed
 
