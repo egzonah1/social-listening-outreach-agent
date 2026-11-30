@@ -10,7 +10,14 @@ export function RunProgress({ run }: { run: SearchRun }) {
   const active = isActive(run)
   const steps = [
     { label: 'Searching sources', value: `${run.posts_found} found, ${run.posts_new} new` },
-    { label: 'AI sorting', value: `${run.posts_analyzed} analysed` },
+    {
+      label: 'AI sorting',
+      // While a search runs, show how far the sorting has come: "120 of 341 analysed".
+      value:
+        active && run.posts_new >= run.posts_analyzed
+          ? `${run.posts_analyzed} of ${run.posts_new} analysed`
+          : `${run.posts_analyzed} analysed`,
+    },
     { label: 'Reply drafts prepared', value: `${run.posts_drafted} posts` },
   ]
 
