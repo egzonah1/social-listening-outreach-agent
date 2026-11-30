@@ -1,19 +1,138 @@
 @import "tailwindcss";
 
-/* Design tokens: one place for the app's colours and fonts. */
+/* Design tokens: one place for the app's colours and fonts ("Twilight" look). */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
+  --font-display: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #eef5ff;
+  --color-brand-100: #e1eeff;
+  --color-brand-600: #2b7cf0;
+  --color-brand-700: #1f6fe0;
+  --color-brand-800: #1653ad;
+  --color-ink: #0f2240;
+  --color-ink-muted: #5b6b85;
+  --color-number: #0b3a8a;
+  --color-glow: #4fd8ff;
+  --color-sky: #9feaff;
+  --color-night: #e9f3ff;
+  --color-danger: #b4233c;
 }
 
+/* One gradient for the whole page: night at the top, light sky further down.
+   It scrolls with the page, so the header always sits on the dark part. */
 html {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply text-ink antialiased;
+  background: #f7fbff;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: linear-gradient(
+      180deg,
+      #06101c 0px,
+      #0f2a48 200px,
+      #3f86d6 420px,
+      #cfe6ff 640px,
+      #f3f8ff 860px,
+      #f7fbff 1100px
+    )
+    no-repeat,
+    #f7fbff;
 }
 
 :focus-visible {
-  @apply outline-2 outline-offset-2 outline-brand-600;
+  @apply outline-2 outline-offset-2 outline-brand-700;
+}
+
+/* Glass cards with a small 3D tilt on hover, only for a mouse and only when
+   the card isn't being typed in. */
+.glass-card {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(20, 40, 80, 0.1);
+  box-shadow: 0 12px 30px rgba(20, 50, 100, 0.12);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card.tilt:hover:not(:focus-within) {
+    transform: perspective(800px) rotateX(2deg) rotateY(-3deg) translateY(-2px);
+    box-shadow:
+      0 18px 40px rgba(20, 50, 100, 0.18),
+      0 0 22px rgba(79, 216, 255, 0.25);
+  }
+}
+
+/* The top of each page (title, chips, main buttons) sits on the dark part of
+   the gradient, so it gets light text and a cyan main button. A box with a
+   light background inside it (for example a "Delete?" confirmation) is marked
+   .on-light and keeps the normal colours. */
+.page-hero {
+  color: var(--color-night);
+}
+
+.page-hero :where(h1) {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.75rem, 3vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-night);
+}
+
+.page-hero :where(p):not(.on-light *) {
+  color: rgba(233, 243, 255, 0.82);
+}
+
+.page-hero .back-link {
+  color: var(--color-sky);
+}
+
+.page-hero .back-link:hover {
+  color: #ffffff;
+}
+
+.page-hero [data-variant='primary']:not(.on-light *) {
+  background: #4fd8ff;
+  color: #04131f;
+  box-shadow: 0 0 20px rgba(79, 216, 255, 0.35);
+}
+
+.page-hero [data-variant='primary']:not(.on-light *):hover {
+  background: #7ae3ff;
+}
+
+.page-hero :is([data-variant='secondary'], [data-variant='ghost']):not(.on-light *) {
+  background: transparent;
+  color: var(--color-night);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.page-hero :is([data-variant='secondary'], [data-variant='ghost']):not(.on-light *):hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.page-hero :is([data-tone='brand'], [data-tone='blue'], [data-tone='violet']):not(.on-light *) {
+  background: rgba(79, 216, 255, 0.18);
+  color: var(--color-sky);
+  box-shadow: none;
+}
+
+.page-hero :is([data-tone='slate'], [data-tone='amber']):not(.on-light *) {
+  background: rgba(255, 190, 120, 0.18);
+  color: #ffd3a3;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
