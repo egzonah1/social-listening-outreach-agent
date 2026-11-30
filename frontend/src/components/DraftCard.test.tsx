@@ -27,7 +27,7 @@ describe('DraftCard', () => {
   it('saves an edit before approving it', async () => {
     const calls: string[] = []
     const onSave = vi.fn(async () => calls.push('save'))
-    const onApprove = vi.fn(() => calls.push('approve'))
+    const onApprove = vi.fn(async () => calls.push('approve'))
     const user = userEvent.setup()
     render(<DraftCard draft={draft} limit={300} busy={false} onSave={onSave} onApprove={onApprove} onReject={vi.fn()} />)
 
@@ -46,6 +46,33 @@ describe('DraftCard', () => {
     await user.clear(screen.getByLabelText('warm reply'))
     await user.type(screen.getByLabelText('warm reply'), 'Congrats!')
     expect(screen.getByRole('button', { name: 'Approve' })).toBeEnabled()
+  })
+
+  it('shows the spinner only on the card that was clicked', async () => {
+    const user = userEvent.setup()
+    const never = () => new Promise(() => {})
+    const { rerender } = render(
+      <>
+        <DraftCard draft={draft} limit={300} busy={false} onSave={vi.fn()} onApprove={never} onReject={vi.fn()} />
+        <DraftCard draft={{ ...draft, id: 2, tone: 'brief' }} limit={300} busy={false} onSave={vi.fn()} onApprove={vi.fn()} onReject={vi.fn()} />
+      </>,
+    )
+
+    const [first] = screen.getAllByRole('button', { name: 'Approve' })
+    if (!first) throw new Error('no Approve button')
+    await user.click(first)
+    // The page now marks every card busy while the request runs.
+    rerender(
+      <>
+        <DraftCard draft={draft} limit={300} busy onSave={vi.fn()} onApprove={never} onReject={vi.fn()} />
+        <DraftCard draft={{ ...draft, id: 2, tone: 'brief' }} limit={300} busy onSave={vi.fn()} onApprove={vi.fn()} onReject={vi.fn()} />
+      </>,
+    )
+
+    const [clicked, other] = screen.getAllByRole('button', { name: 'Approve' })
+    expect(clicked).toHaveAttribute('aria-busy', 'true')
+    expect(other).not.toHaveAttribute('aria-busy')
+    expect(other).toBeDisabled()
   })
 
   it('cannot edit a draft that was already approved', () => {

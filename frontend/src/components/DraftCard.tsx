@@ -17,11 +17,14 @@ const TONES: Record<string, { label: string; icon: typeof Heart; hint: string }>
 interface Props {
   draft: Draft
   limit: number
+  /** True while any draft on the page is being saved, approved or rejected. */
   busy: boolean
   onSave: (text: string) => Promise<unknown>
-  onApprove: () => void
-  onReject: () => void
+  onApprove: () => Promise<unknown>
+  onReject: () => Promise<unknown>
 }
+
+type Action = 'approve' | 'reject' | 'save'
 
 /**
  * One suggested reply. The person can edit it; the server re-runs the
@@ -30,15 +33,31 @@ interface Props {
 export function DraftCard({ draft, limit, busy, onSave, onApprove, onReject }: Props) {
   const [text, setText] = useState(draft.text)
   const [copied, setCopied] = useState(false)
+  // Which button on this card was clicked, so only that one shows a spinner.
+  // While any draft is busy, the other cards' buttons are only disabled.
+  const [action, setAction] = useState<Action | null>(null)
   const editable = draft.status === 'suggested'
   const dirty = text !== draft.text
   const tooLong = text.length > limit
   const toneInfo = TONES[draft.tone]
   const ToneIcon = toneInfo?.icon ?? MessageCircle
 
-  async function approve() {
-    if (dirty) await onSave(text) // never approve text the server hasn't checked
-    onApprove()
+  async function run(name: Action, task: () => Promise<unknown>) {
+    setAction(name)
+    try {
+      await task()
+    } catch {
+      // The page shows the error above the drafts.
+    } finally {
+      setAction(null)
+    }
+  }
+
+  function approve() {
+    return run('approve', async () => {
+      if (dirty) await onSave(text) // never approve text the server hasn't checked
+      await onApprove()
+    })
   }
 
   async function copy() {
@@ -97,15 +116,34 @@ export function DraftCard({ draft, limit, busy, onSave, onApprove, onReject }: P
       <footer className="mt-3 flex flex-wrap gap-2">
         {editable && (
           <>
-            <Button size="sm" icon={<Check className="size-3.5" />} loading={busy} onClick={() => void approve()} disabled={tooLong || !text.trim()}>
+            <Button
+              size="sm"
+              icon={<Check className="size-3.5" />}
+              loading={action === 'approve'}
+              onClick={() => void approve()}
+              disabled={busy || tooLong || !text.trim()}
+            >
               Approve
             </Button>
             {dirty && (
-              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void onSave(text)}>
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={action === 'save'}
+                disabled={busy}
+                onClick={() => void run('save', () => onSave(text))}
+              >
                 Save edit
               </Button>
             )}
-            <Button size="sm" variant="ghost" icon={<X className="size-3.5" />} disabled={busy} onClick={onReject}>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<X className="size-3.5" />}
+              loading={action === 'reject'}
+              disabled={busy}
+              onClick={() => void run('reject', onReject)}
+            >
               Reject
             </Button>
           </>

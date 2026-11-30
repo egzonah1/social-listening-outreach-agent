@@ -225,8 +225,8 @@ export function PostPage() {
               limit={limit}
               busy={draftBusy}
               onSave={(text) => saveDraft.mutateAsync({ id: draft.id, text })}
-              onApprove={() => approve.mutate(draft.id)}
-              onReject={() => reject.mutate(draft.id)}
+              onApprove={() => approve.mutateAsync(draft.id)}
+              onReject={() => reject.mutateAsync(draft.id)}
             />
           ))}
 
