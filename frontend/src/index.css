@@ -142,6 +142,8 @@ body {
 /* The Life orbit behind the header, partly off the right edge. */
 .corner-orbit {
   position: absolute;
+  /* Let the life-event icons travel past the drawing's edge without being cut off. */
+  overflow: visible;
   z-index: 0;
   top: -140px;
   /* Line the planet up with the content's right edge, so the whole orbit stays
@@ -159,10 +161,20 @@ body {
 
 .access-orbit {
   display: block;
+  /* Let the life-event icons travel past the drawing's edge without being cut off. */
+  overflow: visible;
   width: min(420px, 100%);
   height: auto;
   margin: -24px auto -60px;
   pointer-events: none;
+}
+
+/* On wide screens the page title, chips and buttons stop before the planet,
+   so no text sits on top of it. */
+@media (min-width: 1024px) {
+  .page-hero {
+    padding-right: min(440px, 38%);
+  }
 }
 
 @media (max-width: 759px) {
