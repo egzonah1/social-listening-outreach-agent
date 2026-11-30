@@ -137,6 +137,22 @@ describe('CampaignPage', () => {
     expect(screen.queryByRole('combobox', { name: 'Life event' })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Status' })).not.toBeInTheDocument()
   })
+
+  it('calls the hidden-posts checkbox "Show posts the AI skipped"', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.endsWith('/campaigns/3')) return respond(campaign)
+        if (url.includes('/runs')) return respond([])
+        if (url.includes('/stats')) return respond(stats)
+        return respond({ items: [], total: 0 })
+      }),
+    )
+    renderPage()
+
+    expect(await screen.findByRole('checkbox', { name: 'Show posts the AI skipped' })).not.toBeChecked()
+    expect(screen.queryByText(/Show "do not contact"/)).not.toBeInTheDocument()
+  })
 })
 
 function renderPage() {

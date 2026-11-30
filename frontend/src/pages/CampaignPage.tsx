@@ -273,7 +273,7 @@ export function CampaignPage() {
                   checked={filters.include_do_not_contact ?? false}
                   onChange={(e) => updateFilter({ include_do_not_contact: e.target.checked })}
                 />
-                Show "do not contact"
+                Show posts the AI skipped
               </label>
             </>
           )}
@@ -284,7 +284,7 @@ export function CampaignPage() {
         {posts.data?.items.length === 0 && (
           <EmptyState title={latestRun ? 'No posts match' : 'No posts yet'}>
             {latestRun
-              ? 'Try other filters, or include "do not contact" posts.'
+              ? 'Try other filters, or show the posts the AI skipped.'
               : 'Run a search to collect public posts for this campaign.'}
           </EmptyState>
         )}
