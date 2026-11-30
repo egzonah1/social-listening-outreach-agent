@@ -73,6 +73,43 @@ def test_posts_are_triaged_in_batches_and_saved(db: Session) -> None:
     assert all(p.analysis and p.analysis.model == "test-model" for p in posts)
 
 
+def test_progress_is_reported_after_every_batch(db: Session) -> None:
+    posts = make_posts(db, 23)
+    progress: list[int] = []
+
+    triage_posts(db, posts, triage_everything(), model="m", on_progress=progress.append)
+
+    assert progress == [10, 20, 23]
+
+
+def test_run_keeps_the_sorting_progress_when_the_ai_fails_halfway(db: Session) -> None:
+    keywords = ["baby", "home", "married", "business", "passed"]
+    campaign = Campaign(name="Life events", keywords=keywords, sources=["sample"])
+    db.add(campaign)
+    db.commit()
+    ai = triage_everything()
+    answer = ai.responder
+
+    def first_batch_only(schema: type, user: str) -> BaseModel:
+        if len(ai.calls) > 1:
+            raise AIError("The AI service is busy.")
+        return answer(schema=schema, user=user)
+
+    ai.responder = first_batch_only
+
+    run = execute_run(
+        db,
+        create_run(db, campaign).id,
+        connector_factory=lambda platform: SampleConnector(),
+        ai=ai,
+        triage_model="m",
+    )
+
+    assert run.posts_new > 10  # more than one batch
+    assert run.posts_analyzed == 10  # the first batch was saved and counted
+    assert run.triage_error == "The AI service is busy."
+
+
 def test_post_text_is_sent_inside_post_tags(db: Session) -> None:
     posts = make_posts(db, 1)
     ai = triage_everything()
