@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -97,4 +97,57 @@ describe('CampaignPage', () => {
     expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument()
     expect(screen.getAllByText('New home').length).toBeGreaterThan(0)
   })
+
+  it('lists only the life events that have posts, with their counts', async () => {
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith('/campaigns/3')) return respond(campaign)
+      if (url.includes('/runs')) return respond([])
+      if (url.includes('/stats')) return respond(stats)
+      if (url.includes('/life-event-counts')) return respond({ home_purchase: 20, marriage: 9 })
+      return respond({ items: [], total: 0 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    renderPage()
+
+    const select = await screen.findByRole('combobox', { name: 'Life event' })
+    await waitFor(() =>
+      expect([...select.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
+        'All life events',
+        'New home (20)',
+        'Marriage (9)',
+      ]),
+    )
+    // The counts use the inbox filters: "do not contact" posts are hidden by default.
+    expect(fetchMock).toHaveBeenCalledWith('/api/campaigns/3/life-event-counts', expect.anything())
+  })
+
+  it('hides the inbox filters until the campaign has posts', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.endsWith('/campaigns/3')) return respond(campaign)
+        if (url.includes('/runs')) return respond([])
+        if (url.includes('/stats')) return respond({ ...stats, total_posts: 0 })
+        return respond({ items: [], total: 0 })
+      }),
+    )
+    renderPage()
+
+    expect(await screen.findByText('No posts yet')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Life event' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Status' })).not.toBeInTheDocument()
+  })
 })
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={['/campaigns/3']}>
+        <Routes>
+          <Route path="/campaigns/:campaignId" element={<CampaignPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}

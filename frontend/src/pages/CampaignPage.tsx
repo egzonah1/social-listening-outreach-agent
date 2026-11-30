@@ -44,6 +44,15 @@ export function CampaignPage() {
     placeholderData: keepPreviousData,
     refetchInterval: running ? POLL_MS : false,
   })
+  // Counts for the life event filter: the inbox filters except the event itself.
+  // The key starts with 'posts', so it refreshes whenever the posts do.
+  const countFilters = { status: filters.status, include_do_not_contact: filters.include_do_not_contact }
+  const eventCounts = useQuery({
+    queryKey: ['posts', campaignId, 'event-counts', countFilters],
+    queryFn: () => api.lifeEventCounts(campaignId, countFilters),
+    placeholderData: keepPreviousData,
+    refetchInterval: running ? POLL_MS : false,
+  })
   const stats = useQuery({
     queryKey: ['stats', campaignId],
     queryFn: () => api.stats(campaignId),
@@ -100,6 +109,7 @@ export function CampaignPage() {
   const total = posts.data?.total ?? 0
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const s = stats.data
+  const hasPosts = (s?.total_posts ?? 0) > 0
   const approvedCount = (s?.by_status.approved ?? 0) + (s?.by_status.replied ?? 0)
 
   return (
@@ -219,50 +229,54 @@ export function CampaignPage() {
           <h2 id="inbox-title" className="mr-auto text-lg font-semibold">
             Review inbox <span className="text-sm font-normal text-slate-500">({total})</span>
           </h2>
-          <select
-            aria-label="Life event"
-            className={selectClass}
-            value={filters.life_event ?? ''}
-            onChange={(e) => updateFilter({ life_event: e.target.value as LifeEvent | '' })}
-          >
-            <option value="">All life events</option>
-            {Object.entries(LIFE_EVENTS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Status"
-            className={selectClass}
-            value={filters.status ?? ''}
-            onChange={(e) => updateFilter({ status: e.target.value as PostStatus | '' })}
-          >
-            <option value="">Any status</option>
-            {Object.entries(POST_STATUS).map(([value, { label }]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Sort"
-            className={selectClass}
-            value={filters.sort}
-            onChange={(e) => updateFilter({ sort: e.target.value as 'relevance' | 'newest' })}
-          >
-            <option value="relevance">Most relevant first</option>
-            <option value="newest">Newest first</option>
-          </select>
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input
-              type="checkbox"
-              className="accent-brand-700"
-              checked={filters.include_do_not_contact ?? false}
-              onChange={(e) => updateFilter({ include_do_not_contact: e.target.checked })}
-            />
-            Show "do not contact"
-          </label>
+          {hasPosts && (
+            <>
+              <select
+                aria-label="Life event"
+                className={selectClass}
+                value={filters.life_event ?? ''}
+                onChange={(e) => updateFilter({ life_event: e.target.value as LifeEvent | '' })}
+              >
+                <option value="">All life events</option>
+                {eventOptions(eventCounts.data ?? {}, filters.life_event).map(({ value, label, count }) => (
+                  <option key={value} value={value}>
+                    {label} ({count})
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Status"
+                className={selectClass}
+                value={filters.status ?? ''}
+                onChange={(e) => updateFilter({ status: e.target.value as PostStatus | '' })}
+              >
+                <option value="">Any status</option>
+                {Object.entries(POST_STATUS).map(([value, { label }]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Sort"
+                className={selectClass}
+                value={filters.sort}
+                onChange={(e) => updateFilter({ sort: e.target.value as 'relevance' | 'newest' })}
+              >
+                <option value="relevance">Most relevant first</option>
+                <option value="newest">Newest first</option>
+              </select>
+              <label className="flex items-center gap-2 text-sm text-slate-600">
+                <input
+                  type="checkbox"
+                  className="accent-brand-700"
+                  checked={filters.include_do_not_contact ?? false}
+                  onChange={(e) => updateFilter({ include_do_not_contact: e.target.checked })}
+                />
+                Show "do not contact"
+              </label>
+            </>
+          )}
         </div>
 
         {posts.isPending && <PostListSkeleton />}
@@ -313,4 +327,15 @@ function searchChanged(before: Campaign, after: CampaignInput): boolean {
     !same(before.sources, after.sources) ||
     before.language !== after.language
   )
+}
+
+/**
+ * The life event filter lists only events that have posts with the current filters,
+ * in the usual order. The selected event stays listed even at 0, so the select never
+ * shows a value that isn't one of its options.
+ */
+function eventOptions(counts: Partial<Record<LifeEvent, number>>, selected: LifeEvent | '' | undefined) {
+  return (Object.entries(LIFE_EVENTS) as [LifeEvent, string][])
+    .map(([value, label]) => ({ value, label, count: counts[value] ?? 0 }))
+    .filter(({ value, count }) => count > 0 || value === selected)
 }
