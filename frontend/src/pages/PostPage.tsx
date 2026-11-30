@@ -97,12 +97,11 @@ export function PostPage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        to={`/campaigns/${p.campaign_id}`}
-        className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900"
-      >
-        <ArrowLeft className="size-4" /> Back to inbox
-      </Link>
+      <div className="page-hero">
+        <Link to={`/campaigns/${p.campaign_id}`} className="back-link inline-flex items-center gap-1 text-sm">
+          <ArrowLeft className="size-4" /> Back to inbox
+        </Link>
+      </div>
 
       <ProgressSteps post={p} />
 
@@ -198,9 +197,9 @@ export function PostPage() {
             </Notice>
           )}
 
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Reply drafts</h2>
-            <span className="text-xs text-slate-500">
+          <div className="glass-card flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl px-4 py-3">
+            <h2 className="font-display text-lg font-extrabold text-ink">Reply drafts</h2>
+            <span className="text-xs text-ink-muted">
               Nothing is sent from this app. You post the approved reply yourself.
             </span>
           </div>

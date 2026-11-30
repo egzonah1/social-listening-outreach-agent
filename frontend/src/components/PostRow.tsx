@@ -8,9 +8,9 @@ import { Avatar, Badge } from './ui'
 
 /** Green for a strong match, amber for a maybe, grey for a weak one. */
 function relevanceClass(score: number): string {
-  if (score >= 70) return 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-  if (score >= 40) return 'bg-amber-50 text-amber-800 ring-amber-200'
-  return 'bg-slate-50 text-slate-600 ring-slate-200'
+  if (score >= 70) return 'bg-[#dcf6ea] text-[#0f6e4c] ring-transparent'
+  if (score >= 40) return 'bg-[#fff1d6] text-[#8a5500] ring-transparent'
+  return 'bg-[#eef0f4] text-[#3d4556] ring-transparent'
 }
 
 /** One post in the review inbox: who wrote it, what it's about, and what to do. */
@@ -21,7 +21,7 @@ export function PostRow({ post }: { post: Post }) {
   return (
     <Link
       to={`/posts/${post.id}`}
-      className="group flex gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-brand-600/60"
+      className="glass-card tilt group flex gap-3 rounded-2xl p-4"
     >
       <Avatar name={name} />
       <div className="min-w-0 flex-1 space-y-1.5">

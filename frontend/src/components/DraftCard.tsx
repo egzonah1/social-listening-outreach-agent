@@ -68,8 +68,9 @@ export function DraftCard({ draft, limit, onSave, onApprove, onReject }: Props) 
   return (
     <article
       className={clsx(
-        'rounded-xl bg-white p-4 shadow-sm ring-1',
-        draft.status === 'approved' ? 'ring-emerald-300' : 'ring-slate-200',
+        'glass-card rounded-2xl p-4',
+        draft.status === 'approved' &&
+          'border-brand-700! shadow-[0_0_0_1px_#1f6fe0,0_0_18px_rgba(79,216,255,0.25)]!',
         draft.status === 'rejected' && 'opacity-60',
       )}
     >
@@ -95,7 +96,7 @@ export function DraftCard({ draft, limit, onSave, onApprove, onReject }: Props) 
           onChange={(e) => setText(e.target.value)}
         />
       ) : (
-        <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5 text-sm">{draft.text}</p>
+        <p className="whitespace-pre-wrap rounded-xl bg-[#f5f9ff] p-2.5 text-sm ring-1 ring-[#e3ebf6]">{draft.text}</p>
       )}
 
       {draft.warnings.length > 0 && (

@@ -148,7 +148,7 @@ export function CampaignForm({
                 'rounded-full px-3 py-1 text-sm ring-1 transition-colors',
                 events.includes(event)
                   ? 'bg-brand-700 text-white ring-brand-700'
-                  : 'bg-white text-slate-700 ring-slate-300 hover:bg-slate-50',
+                  : 'bg-white text-ink ring-[rgba(20,40,80,0.18)] hover:bg-brand-50',
               )}
             >
               {LIFE_EVENTS[event]}
@@ -167,13 +167,13 @@ export function CampaignForm({
           {keywords.map((word) => (
             <span
               key={word}
-              className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-sm text-slate-800"
+              className="inline-flex items-center gap-1 rounded-full bg-[#fff1d6] px-2.5 py-1 text-sm text-[#8a5500]"
             >
               {word}
               <button
                 type="button"
                 aria-label={`Remove ${word}`}
-                className="text-slate-500 hover:text-slate-900"
+                className="text-[#8a5500]/80 hover:text-[#5c3900]"
                 onClick={() => removeKeyword(word)}
               >
                 <X className="size-3.5" />
@@ -215,11 +215,11 @@ export function CampaignForm({
           {SOURCES.map(({ value, hint }) => (
             <label
               key={value}
-              className="flex cursor-pointer items-start gap-3 rounded-lg p-3 ring-1 ring-slate-200 hover:bg-slate-50"
+              className="group flex cursor-pointer items-start gap-3 rounded-2xl bg-white p-3 ring-1 ring-[rgba(20,40,80,0.18)] hover:bg-brand-50 has-[:checked]:bg-brand-700 has-[:checked]:text-white has-[:checked]:ring-brand-700"
             >
               <input
                 type="checkbox"
-                className="mt-0.5 accent-brand-700"
+                className="mt-0.5 accent-white"
                 checked={sources.includes(value)}
                 onChange={(e) =>
                   setSources(
@@ -229,7 +229,7 @@ export function CampaignForm({
               />
               <span>
                 <span className="block text-sm font-medium">{PLATFORMS[value]}</span>
-                <span className="block text-xs text-slate-500">{hint}</span>
+                <span className="block text-xs text-ink-muted group-has-[:checked]:text-white/85">{hint}</span>
               </span>
             </label>
           ))}
