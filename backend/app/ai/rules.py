@@ -354,9 +354,11 @@ def drafts(user: str) -> DraftSet:
         thing = EVENT_WORDS[LifeEvent(event)]
         texts = {
             "warm": f"Congratulations on {thing}! Wishing you lots of happy moments ahead.",
-            "helpful": f"Congratulations on {thing}! I work in life insurance, so if questions "
-            "about protecting your family ever come up, I'm happy to help. No pressure at all.",
+            "helpful": f"Congratulations on {thing}! Big changes go easier with good people "
+            "around you, so I hope you have lots of support.",
             "brief": f"Congrats on {thing}!",
+            "insurance": f"Congratulations on {thing}! I work in life insurance, so if questions "
+            "about protecting your family ever come up, I'm happy to help. No pressure at all.",
         }
     return DraftSet(
         variants=[DraftVariant(tone=tone, text=text[:limit]) for tone, text in texts.items()]

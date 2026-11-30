@@ -90,7 +90,7 @@ def test_rules_triage_and_drafts_are_saved_as_rules(db: Session) -> None:
 
     assert posts[0].analysis and posts[0].analysis.model == "rules"
     assert posts[0].analysis.recommendation == Rec.ENGAGE
-    assert [d.tone for d in drafts] == ["warm", "helpful", "brief"]
+    assert [d.tone for d in drafts] == ["warm", "helpful", "brief", "insurance"]
     assert all(d.model == "rules" for d in drafts)
     assert all(d.warnings == [] for d in drafts)  # templates pass the guardrails
 
@@ -105,6 +105,18 @@ def test_supportive_drafts_never_mention_insurance() -> None:
     for variant in result.variants:
         assert check_draft(variant.text, Platform.BLUESKY, Rec.SUPPORTIVE_ONLY) == []
         assert "insurance" not in variant.text.lower()
+
+
+def test_only_the_insurance_template_mentions_insurance() -> None:
+    user = (
+        "Platform: bluesky (character limit: 300)\nRecommendation: engage\n"
+        "Detected life event: new_baby\nSensitivity: low\n<post>...</post>"
+    )
+    result = RuleBasedLLM().parse(model="rules", system="", user=user, schema=DraftSet)
+
+    texts = {v.tone: v.text.lower() for v in result.variants}
+    assert "i work in life insurance" in texts.pop("insurance")
+    assert all("insurance" not in text for text in texts.values())
 
 
 def test_fallback_uses_rules_when_ai_fails(db: Session) -> None:

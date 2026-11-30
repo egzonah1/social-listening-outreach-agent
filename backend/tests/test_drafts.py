@@ -35,6 +35,20 @@ def three_drafts(schema: type, user: str) -> DraftSet:
     )
 
 
+def four_drafts(schema: type, user: str) -> DraftSet:
+    return DraftSet(
+        variants=[
+            DraftVariant(
+                tone="insurance",
+                text="Congratulations! I work in life insurance, so I'm happy to help if "
+                "questions come up.",
+            ),
+            *three_drafts(schema, user).variants,
+            DraftVariant(tone="brief", text="A second brief one the model should not repeat."),
+        ]
+    )
+
+
 @pytest.fixture
 def post(db: Session) -> Post:
     campaign = Campaign(name="Parents", keywords=["baby"], sources=["bluesky"])
@@ -71,6 +85,24 @@ def test_generate_creates_three_checked_drafts(db: Session, post: Post) -> None:
     assert post.status == PostStatus.DRAFTED
     assert "character limit: 300" in ai.calls[0]["user"]
     assert "keep it short" in ai.calls[0]["user"]
+
+
+def test_engage_posts_get_a_fourth_draft_that_mentions_insurance(db: Session, post: Post) -> None:
+    drafts = generate_drafts(db, post, FakeLLM(responder=four_drafts), model="opus")
+
+    # One draft per style, in a fixed order, whatever order the model used.
+    assert [d.tone for d in drafts] == ["warm", "helpful", "brief", "insurance"]
+    assert drafts[-1].warnings == []  # it says the sender works in insurance
+
+
+def test_supportive_posts_never_get_the_insurance_draft(db: Session, post: Post) -> None:
+    assert post.analysis is not None
+    post.analysis.recommendation = OutreachRecommendation.SUPPORTIVE_ONLY
+    db.commit()
+
+    drafts = generate_drafts(db, post, FakeLLM(responder=four_drafts), model="opus")
+
+    assert [d.tone for d in drafts] == ["warm", "helpful", "brief"]
 
 
 def test_regenerating_replaces_only_unreviewed_drafts(db: Session, post: Post) -> None:
