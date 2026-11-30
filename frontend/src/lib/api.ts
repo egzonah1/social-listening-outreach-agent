@@ -10,6 +10,7 @@ import type {
   CampaignInput,
   CampaignStats,
   Draft,
+  LifeEvent,
   Meta,
   Overview,
   PostDetail,
@@ -119,6 +120,11 @@ export const api = {
   posts: (campaignId: number, filters: PostFilters, limit = 50, offset = 0) =>
     request<PostPage>(`/campaigns/${campaignId}/posts${query({ ...filters, limit, offset })}`),
   stats: (campaignId: number) => request<CampaignStats>(`/campaigns/${campaignId}/stats`),
+  /** Inbox posts per detected life event, with the same filters as the inbox. */
+  lifeEventCounts: (campaignId: number, filters: Omit<PostFilters, 'life_event' | 'sort'>) =>
+    request<Partial<Record<LifeEvent, number>>>(
+      `/campaigns/${campaignId}/life-event-counts${query({ ...filters })}`,
+    ),
   exportApproved: (campaignId: number) =>
     download(`/campaigns/${campaignId}/export.csv`, `approved-replies-campaign-${campaignId}.csv`),
 

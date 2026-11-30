@@ -78,6 +78,27 @@ def test_filter_by_life_event(client: TestClient, campaign_with_posts: dict[str,
     assert all(p["analysis"]["life_event"] == "home_purchase" for p in homes["items"])
 
 
+def test_life_event_counts_match_the_inbox(
+    client: TestClient, campaign_with_posts: dict[str, Any]
+) -> None:
+    cid = campaign_with_posts["campaign"]["id"]
+    base = f"/api/campaigns/{cid}"
+
+    for flags in ["", "?include_do_not_contact=true", "?status=new"]:
+        counts = client.get(f"{base}/life-event-counts{flags}").json()
+        inbox = client.get(f"{base}/posts{flags}").json()
+        assert sum(counts.values()) == inbox["total"], flags
+        for event, count in counts.items():
+            sep = "&" if flags else "?"
+            filtered = client.get(f"{base}/posts{flags}{sep}life_event={event}").json()
+            assert filtered["total"] == count, (flags, event)
+
+    hidden = client.get(f"{base}/life-event-counts").json()
+    everything = client.get(f"{base}/life-event-counts?include_do_not_contact=true").json()
+    assert sum(hidden.values()) < sum(everything.values())
+    assert client.get(f"{base}/life-event-counts?status=replied").json() == {}
+
+
 def test_draft_approve_and_reply_flow(
     client: TestClient, campaign_with_posts: dict[str, Any]
 ) -> None:

@@ -1,9 +1,9 @@
 """Reviewing posts and working with reply drafts."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.ai.client import AIError, StructuredLLM
@@ -106,9 +106,60 @@ def list_posts(
     if db.get(Campaign, campaign_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Campaign not found")
 
-    query = select(Post).outerjoin(PostAnalysis).where(Post.campaign_id == campaign_id)
+    query = _inbox_filters(
+        select(Post).outerjoin(PostAnalysis).where(Post.campaign_id == campaign_id),
+        sensitivity,
+        post_status,
+        platform,
+        include_do_not_contact,
+    )
     if life_event:
         query = query.where(PostAnalysis.life_event == life_event)
+
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    if sort == "relevance":
+        query = query.order_by(PostAnalysis.relevance.desc().nulls_last(), Post.posted_at.desc())
+    else:
+        query = query.order_by(Post.posted_at.desc())
+    posts = db.scalars(query.options(selectinload(Post.analysis)).limit(limit).offset(offset)).all()
+    return PostPage(items=[PostRead.model_validate(p) for p in posts], total=total)
+
+
+@router.get("/campaigns/{campaign_id}/life-event-counts", response_model=dict[str, int])
+def life_event_counts(
+    campaign_id: int,
+    db: DbSession,
+    sensitivity: Sensitivity | None = None,
+    post_status: Annotated[PostStatus | None, Query(alias="status")] = None,
+    platform: Platform | None = None,
+    include_do_not_contact: bool = False,
+) -> dict[str, int]:
+    """How many inbox posts the AI filed under each life event, with the same filters
+    as the inbox, so the life event filter can show only events that have posts."""
+    if db.get(Campaign, campaign_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Campaign not found")
+
+    query = _inbox_filters(
+        select(PostAnalysis.life_event, func.count())
+        .select_from(Post)
+        .join(PostAnalysis)
+        .where(Post.campaign_id == campaign_id),
+        sensitivity,
+        post_status,
+        platform,
+        include_do_not_contact,
+    ).group_by(PostAnalysis.life_event)
+    return {event.value: count for event, count in db.execute(query)}
+
+
+def _inbox_filters[Q: Select[*tuple[Any, ...]]](
+    query: Q,
+    sensitivity: Sensitivity | None,
+    post_status: PostStatus | None,
+    platform: Platform | None,
+    include_do_not_contact: bool,
+) -> Q:
+    """The inbox filters other than the life event, shared by the list and the counts."""
     if sensitivity:
         query = query.where(PostAnalysis.sensitivity == sensitivity)
     if post_status:
@@ -122,14 +173,7 @@ def list_posts(
                 PostAnalysis.recommendation != OutreachRecommendation.DO_NOT_CONTACT,
             )
         )
-
-    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
-    if sort == "relevance":
-        query = query.order_by(PostAnalysis.relevance.desc().nulls_last(), Post.posted_at.desc())
-    else:
-        query = query.order_by(Post.posted_at.desc())
-    posts = db.scalars(query.options(selectinload(Post.analysis)).limit(limit).offset(offset)).all()
-    return PostPage(items=[PostRead.model_validate(p) for p in posts], total=total)
+    return query
 
 
 @router.get("/campaigns/{campaign_id}/stats", response_model=CampaignStats)
