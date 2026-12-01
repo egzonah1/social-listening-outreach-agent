@@ -2,6 +2,7 @@ import json
 import re
 from datetime import UTC, datetime
 
+import pytest
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -9,6 +10,7 @@ from app.ai.client import AIError
 from app.ai.rules import RuleBasedLLM
 from app.ai.schemas import DraftSet, DraftVariant, PostTriage, TriageBatch
 from app.connectors.sample import SampleConnector
+from app.core.config import Settings
 from app.db.enums import LifeEvent, OutreachRecommendation, Platform, Sensitivity
 from app.db.models import Campaign, Post, PostAnalysis
 from app.services.search import _predraft, create_run, execute_run
@@ -275,3 +277,8 @@ def test_rules_only_mode_still_writes_automatic_drafts(db: Session) -> None:
     _predraft(db, run, RuleBasedLLM(), model="rules", limit=2)
 
     assert all(p.drafts for p in posts)
+
+
+def test_four_posts_get_automatic_drafts_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("PREDRAFT_LIMIT", raising=False)
+    assert Settings(_env_file=None).predraft_limit == 4

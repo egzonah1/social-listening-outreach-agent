@@ -19,6 +19,8 @@ const post: Post = {
   repost_count: 0,
   matched_keyword: '#grief',
   is_sample: true,
+  different_event: false,
+  replies_limited: false,
   status: 'new',
   analysis: {
     relevance: 60,
@@ -44,5 +46,30 @@ describe('PostRow', () => {
     expect(screen.getByText('High sensitivity')).toBeInTheDocument()
     expect(screen.getByText('Backup rules')).toBeInTheDocument()
     expect(screen.getByText('Sample')).toBeInTheDocument()
+  })
+
+  it('labels a post about a life event the campaign is not looking for', () => {
+    render(
+      <MemoryRouter>
+        <PostRow post={{ ...post, different_event: true }} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Different event: Bereavement')).toBeInTheDocument()
+  })
+
+  it('warns when the author limited who may reply, and only then', () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <PostRow post={{ ...post, platform: 'bluesky', is_sample: false, replies_limited: true }} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Replies limited by the author')).toBeInTheDocument()
+
+    rerender(
+      <MemoryRouter>
+        <PostRow post={{ ...post, platform: 'bluesky', is_sample: false }} />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByText('Replies limited by the author')).not.toBeInTheDocument()
   })
 })

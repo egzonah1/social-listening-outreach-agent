@@ -23,6 +23,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy import Enum as SAEnum
@@ -124,6 +125,8 @@ class Post(TimestampMixin, Base):
     repost_count: Mapped[int] = mapped_column(Integer, default=0)
     matched_keyword: Mapped[str | None] = mapped_column(String(255))
     is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    # The author lets only some people reply (Bluesky). The app still drafts; it only warns.
+    replies_limited: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     status: Mapped[PostStatus] = mapped_column(
         str_enum(PostStatus), default=PostStatus.NEW, index=True
     )
@@ -138,6 +141,14 @@ class Post(TimestampMixin, Base):
         passive_deletes=True,
         order_by="Draft.id",
     )
+
+    @property
+    def different_event(self) -> bool:
+        """The AI found a life event the campaign isn't looking for (see services/matching)."""
+        from app.services.matching import is_different_event
+
+        detected = self.analysis.life_event if self.analysis else None
+        return is_different_event(self.campaign.life_events or [], detected)
 
 
 class PostAnalysis(TimestampMixin, Base):

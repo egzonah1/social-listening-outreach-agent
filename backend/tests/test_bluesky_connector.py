@@ -139,6 +139,21 @@ def test_search_skips_authors_who_opted_out_of_public_visibility() -> None:
     assert [p.external_id[-5:] for p in posts] == ["rkey1"]
 
 
+def test_search_marks_posts_where_replies_are_limited() -> None:
+    gated = {**api_post(2), "threadgate": {"uri": "at://x/app.bsky.feed.threadgate/1"}}
+    blocked = {**api_post(3), "viewer": {"replyDisabled": True}}
+    open_post = {**api_post(4), "viewer": {"replyDisabled": False}}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("createSession"):
+            return login_ok()
+        return httpx.Response(200, json={"posts": [api_post(1), gated, blocked, open_post]})
+
+    posts = make_connector(handler).search("baby", limit=10)
+
+    assert [p.replies_limited for p in posts] == [False, True, True, False]
+
+
 def test_still_available_returns_only_posts_bluesky_still_has() -> None:
     seen: list[httpx.Request] = []
 

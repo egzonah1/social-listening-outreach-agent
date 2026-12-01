@@ -32,6 +32,8 @@ const post = {
   repost_count: 0,
   matched_keyword: 'new baby',
   is_sample: false,
+  different_event: false,
+  replies_limited: false,
   status: 'drafted',
   analysis: {
     relevance: 90,

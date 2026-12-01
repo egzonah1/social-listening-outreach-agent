@@ -86,6 +86,21 @@ def test_a_post_sorted_by_the_backup_rules_can_be_sorted_again_with_the_ai(
     assert detail["analysis"]["model"] != "rules"
 
 
+def test_posts_say_when_the_author_limited_replies(
+    client: TestClient, db: Session, campaign_with_posts: dict[str, Any]
+) -> None:
+    cid = campaign_with_posts["campaign"]["id"]
+    first = client.get(f"/api/campaigns/{cid}/posts").json()["items"][0]
+    assert first["replies_limited"] is False
+
+    post = db.get(Post, first["id"])
+    assert post is not None
+    post.replies_limited = True
+    db.commit()
+
+    assert client.get(f"/api/posts/{first['id']}").json()["replies_limited"] is True
+
+
 def test_filter_by_life_event(client: TestClient, campaign_with_posts: dict[str, Any]) -> None:
     cid = campaign_with_posts["campaign"]["id"]
 

@@ -15,6 +15,7 @@ import { type ReactNode, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DraftCard } from '../components/DraftCard'
 import { ProgressSteps } from '../components/ProgressSteps'
+import { REPLIES_LIMITED_HINT, RepliesLimitedBadge } from '../components/RepliesLimited'
 import { PostPageSkeleton } from '../components/Skeletons'
 import { Avatar, Badge, Button, Card, ErrorBox, Spinner, inputClass } from '../components/ui'
 import { api } from '../lib/api'
@@ -151,6 +152,12 @@ export function PostPage() {
                 Open the original post <ExternalLink className="size-3.5" />
               </a>
             )}
+            {p.replies_limited && (
+              <div className="mt-3 space-y-1">
+                <RepliesLimitedBadge />
+                <p className="text-xs text-ink-muted">{REPLIES_LIMITED_HINT}</p>
+              </div>
+            )}
           </Card>
 
           <Card className="p-4">
@@ -163,7 +170,13 @@ export function PostPage() {
                   <Badge tone={RECOMMENDATIONS[a.recommendation].tone}>
                     {RECOMMENDATIONS[a.recommendation].label}
                   </Badge>
-                  <Badge tone="brand">{LIFE_EVENTS[a.life_event]}</Badge>
+                  {p.different_event ? (
+                    <Badge tone="slate" title="This post is about a life event this campaign doesn't target.">
+                      Different event: {LIFE_EVENTS[a.life_event]}
+                    </Badge>
+                  ) : (
+                    <Badge tone="brand">{LIFE_EVENTS[a.life_event]}</Badge>
+                  )}
                   <Badge tone={SENSITIVITY[a.sensitivity].tone}>{SENSITIVITY[a.sensitivity].label}</Badge>
                 </div>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
