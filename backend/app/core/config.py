@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     # Speed. After sorting, replies for the best posts are written in the background,
     # so nobody waits when opening a post. Each AI call gets a hard time limit;
     # after it, the backup model or the rules answer instead.
-    predraft_limit: int = Field(default=8, ge=0, le=50)
+    predraft_limit: int = Field(default=4, ge=0, le=50)
     ai_time_budget_seconds: float = Field(default=45.0, ge=5.0, le=300.0)
 
     @field_validator("database_url")
