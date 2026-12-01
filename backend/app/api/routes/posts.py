@@ -25,6 +25,7 @@ from app.schemas.post import (
 )
 from app.services import drafts as workflow
 from app.services.drafts import WorkflowError
+from app.services.matching import different_event_rank
 from app.services.privacy import delete_post_data, ensure_still_available
 from app.services.triage import triage_posts
 
@@ -103,7 +104,8 @@ def list_posts(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> PostPage:
     """The review inbox. 'Do not contact' posts are hidden unless asked for."""
-    if db.get(Campaign, campaign_id) is None:
+    campaign = db.get(Campaign, campaign_id)
+    if campaign is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Campaign not found")
 
     query = _inbox_filters(
@@ -118,7 +120,12 @@ def list_posts(
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     if sort == "relevance":
-        query = query.order_by(PostAnalysis.relevance.desc().nulls_last(), Post.posted_at.desc())
+        # Posts about the campaign's own life events first, then different-event posts.
+        query = query.order_by(
+            different_event_rank(campaign.life_events or []),
+            PostAnalysis.relevance.desc().nulls_last(),
+            Post.posted_at.desc(),
+        )
     else:
         query = query.order_by(Post.posted_at.desc())
     posts = db.scalars(query.options(selectinload(Post.analysis)).limit(limit).offset(offset)).all()

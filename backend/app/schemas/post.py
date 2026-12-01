@@ -69,6 +69,9 @@ class PostRead(BaseModel):
     repost_count: int
     matched_keyword: str | None
     is_sample: bool
+    # The AI found a life event the campaign isn't looking for. Labelled and sorted lower,
+    # never hidden.
+    different_event: bool
     status: PostStatus
     analysis: AnalysisRead | None
 
