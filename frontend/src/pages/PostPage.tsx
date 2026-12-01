@@ -48,6 +48,17 @@ export function PostPage() {
   }
   const refresh = () => queryClient.invalidateQueries({ queryKey: key })
 
+  // Only for posts the backup keyword rules sorted: ask the AI again once it's back.
+  const [stillBusy, setStillBusy] = useState(false)
+  const resort = useMutation({
+    mutationFn: () => api.analyzePost(postId),
+    onMutate: () => setStillBusy(false),
+    onSuccess: (detail) => {
+      setDetail(detail)
+      setStillBusy(!!detail.analysis && isRulesModel(detail.analysis.model))
+    },
+  })
+
   const generate = useMutation({
     mutationFn: () => api.generateDrafts(postId, instruction.trim()),
     onSuccess: (detail) => {
@@ -173,6 +184,30 @@ export function PostPage() {
                     )}
                   </dd>
                 </dl>
+                {isRulesModel(a.model) && (
+                  <div className="space-y-1.5">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={<Sparkles className="size-3.5" />}
+                      loading={resort.isPending}
+                      onClick={() => resort.mutate()}
+                    >
+                      Sort again with AI
+                    </Button>
+                    {stillBusy && (
+                      <p role="status" className="text-xs text-amber-800">
+                        The AI is still busy. Try again in a few minutes.
+                      </p>
+                    )}
+                    {resort.isError && (
+                      <p role="status" className="text-xs text-amber-800">
+                        {resort.error instanceof Error ? resort.error.message : 'The AI is still busy.'} Try again
+                        in a few minutes.
+                      </p>
+                    )}
+                  </div>
+                )}
                 <p className="text-xs text-slate-500">{RECOMMENDATIONS[a.recommendation].hint}</p>
               </div>
             ) : (

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -84,4 +84,46 @@ describe('PostPage', () => {
       expect(button).toBeEnabled()
     }
   })
+
+  it('offers "Sort again with AI" only for posts sorted by the backup rules', async () => {
+    const byRules = { ...post, analysis: { ...post.analysis, model: 'rules' } }
+    let answer = byRules // the AI is still busy the first time
+    const fetchMock = vi.fn((url: string) => {
+      if (url.endsWith('/analyze')) return respond(answer)
+      return respond(byRules)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    renderPage()
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Sort again with AI' }))
+    expect(fetchMock).toHaveBeenCalledWith('/api/posts/178/analyze', expect.objectContaining({ method: 'POST' }))
+    expect(await screen.findByText('The AI is still busy. Try again in a few minutes.')).toBeInTheDocument()
+
+    answer = post // now the AI answers
+    await user.click(screen.getByRole('button', { name: 'Sort again with AI' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Sort again with AI' })).not.toBeInTheDocument())
+    expect(screen.queryByText(/The AI is still busy/)).not.toBeInTheDocument()
+  })
+
+  it('shows no "Sort again" button when the AI sorted the post', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(post)))
+    renderPage()
+
+    expect(await screen.findByText('Parents brought their baby home.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sort again with AI' })).not.toBeInTheDocument()
+  })
 })
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={['/posts/178']}>
+        <Routes>
+          <Route path="/posts/:postId" element={<PostPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
