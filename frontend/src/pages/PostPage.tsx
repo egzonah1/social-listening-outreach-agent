@@ -15,6 +15,7 @@ import { type ReactNode, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DraftCard } from '../components/DraftCard'
 import { ProgressSteps } from '../components/ProgressSteps'
+import { REPLIES_LIMITED_HINT, RepliesLimitedBadge } from '../components/RepliesLimited'
 import { PostPageSkeleton } from '../components/Skeletons'
 import { Avatar, Badge, Button, Card, ErrorBox, Spinner, inputClass } from '../components/ui'
 import { api } from '../lib/api'
@@ -139,6 +140,12 @@ export function PostPage() {
               >
                 Open the original post <ExternalLink className="size-3.5" />
               </a>
+            )}
+            {p.replies_limited && (
+              <div className="mt-3 space-y-1">
+                <RepliesLimitedBadge />
+                <p className="text-xs text-ink-muted">{REPLIES_LIMITED_HINT}</p>
+              </div>
             )}
           </Card>
 

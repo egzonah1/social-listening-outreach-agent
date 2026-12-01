@@ -106,6 +106,8 @@ export interface Post {
   is_sample: boolean
   /** The AI found a life event the campaign isn't looking for. Labelled and sorted lower. */
   different_event: boolean
+  /** The author lets only some people reply (Bluesky). */
+  replies_limited: boolean
   status: PostStatus
   analysis: Analysis | null
 }

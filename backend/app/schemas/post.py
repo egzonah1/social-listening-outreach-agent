@@ -72,6 +72,7 @@ class PostRead(BaseModel):
     # The AI found a life event the campaign isn't looking for. Labelled and sorted lower,
     # never hidden.
     different_event: bool
+    replies_limited: bool
     status: PostStatus
     analysis: AnalysisRead | None
 

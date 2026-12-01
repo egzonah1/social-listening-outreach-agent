@@ -20,6 +20,7 @@ const post: Post = {
   matched_keyword: '#grief',
   is_sample: true,
   different_event: false,
+  replies_limited: false,
   status: 'new',
   analysis: {
     relevance: 60,
@@ -54,5 +55,21 @@ describe('PostRow', () => {
       </MemoryRouter>,
     )
     expect(screen.getByText('Different event: Bereavement')).toBeInTheDocument()
+  })
+
+  it('warns when the author limited who may reply, and only then', () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <PostRow post={{ ...post, platform: 'bluesky', is_sample: false, replies_limited: true }} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Replies limited by the author')).toBeInTheDocument()
+
+    rerender(
+      <MemoryRouter>
+        <PostRow post={{ ...post, platform: 'bluesky', is_sample: false }} />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByText('Replies limited by the author')).not.toBeInTheDocument()
   })
 })

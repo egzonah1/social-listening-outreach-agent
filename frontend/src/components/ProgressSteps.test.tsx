@@ -20,6 +20,7 @@ const base = {
   matched_keyword: null,
   is_sample: true,
   different_event: false,
+  replies_limited: false,
   status: 'new',
   analysis: null,
   drafts: [],

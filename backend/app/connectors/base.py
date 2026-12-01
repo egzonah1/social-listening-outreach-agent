@@ -30,6 +30,8 @@ class NormalizedPost:
     repost_count: int = 0
     matched_keyword: str | None = None
     is_sample: bool = False
+    # The author lets only some people reply (Bluesky "threadgate"), or our account can't.
+    replies_limited: bool = False
 
 
 class ConnectorError(Exception):
