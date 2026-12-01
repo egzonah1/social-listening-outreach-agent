@@ -2,12 +2,14 @@ import json
 import re
 from datetime import UTC, datetime
 
+import pytest
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.ai.client import AIError
 from app.ai.schemas import DraftSet, DraftVariant, PostTriage, TriageBatch
 from app.connectors.sample import SampleConnector
+from app.core.config import Settings
 from app.db.enums import LifeEvent, OutreachRecommendation, Platform, Sensitivity
 from app.db.models import Campaign, Post
 from app.services.search import create_run, execute_run
@@ -231,3 +233,8 @@ def test_background_drafting_skips_do_not_contact_and_survives_errors(db: Sessio
 
     assert run.posts_drafted == 0
     assert not any(p.drafts for p in campaign.posts)
+
+
+def test_four_posts_get_automatic_drafts_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("PREDRAFT_LIMIT", raising=False)
+    assert Settings(_env_file=None).predraft_limit == 4
