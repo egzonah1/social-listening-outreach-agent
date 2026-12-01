@@ -32,3 +32,14 @@ def test_database_url_from_neon_gets_the_driver_name() -> None:
     assert Settings(database_url="postgres://u@h/d").database_url == "postgresql+psycopg://u@h/d"
     already = "postgresql+psycopg://u@h/d"
     assert Settings(database_url=already).database_url == already
+
+
+def test_every_response_has_basic_security_headers() -> None:
+    client = TestClient(create_app())
+
+    for path in ["/api/health", "/api/does-not-exist"]:
+        headers = client.get(path).headers
+        assert headers["X-Content-Type-Options"] == "nosniff"
+        assert headers["X-Frame-Options"] == "DENY"
+        assert headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+        assert "camera=()" in headers["Permissions-Policy"]

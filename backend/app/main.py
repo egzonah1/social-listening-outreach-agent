@@ -8,9 +8,10 @@ In production the same server also serves the built React app, so the site
 and the API share one address (no CORS setup, one free Render service).
 """
 
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 
 from app import __version__
@@ -20,6 +21,16 @@ from app.core.config import get_settings
 from app.core.limits import RateLimiter
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# Basic browser protections on every response: no MIME sniffing, the app can't be
+# shown inside another site's frame (clickjacking), only the origin is sent as
+# referrer, and no camera, microphone or location access.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
 
 
 def create_app(frontend_dir: Path | None = None) -> FastAPI:
@@ -32,6 +43,16 @@ def create_app(frontend_dir: Path | None = None) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     app.state.limiter = RateLimiter()
+
+    @app.middleware("http")
+    async def add_security_headers(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
+
     # Health and meta stay open (Render's health check and the access-code screen use them).
     app.include_router(health.router, prefix="/api")
     app.include_router(meta.router, prefix="/api")
