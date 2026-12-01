@@ -201,6 +201,7 @@ def _store(db: Session, campaign_id: int, run_id: int, posts: list[NormalizedPos
             "repost_count": p.repost_count,
             "matched_keyword": p.matched_keyword,
             "is_sample": p.is_sample,
+            "replies_limited": p.replies_limited,
             "status": "new",
         }
         for p in posts

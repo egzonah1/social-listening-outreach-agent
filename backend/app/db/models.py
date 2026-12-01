@@ -23,6 +23,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy import Enum as SAEnum
@@ -124,6 +125,8 @@ class Post(TimestampMixin, Base):
     repost_count: Mapped[int] = mapped_column(Integer, default=0)
     matched_keyword: Mapped[str | None] = mapped_column(String(255))
     is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    # The author lets only some people reply (Bluesky). The app still drafts; it only warns.
+    replies_limited: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     status: Mapped[PostStatus] = mapped_column(
         str_enum(PostStatus), default=PostStatus.NEW, index=True
     )
