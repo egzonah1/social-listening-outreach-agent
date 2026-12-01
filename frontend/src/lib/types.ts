@@ -104,6 +104,8 @@ export interface Post {
   repost_count: number
   matched_keyword: string | null
   is_sample: boolean
+  /** The AI found a life event the campaign isn't looking for. Labelled and sorted lower. */
+  different_event: boolean
   status: PostStatus
   analysis: Analysis | null
 }

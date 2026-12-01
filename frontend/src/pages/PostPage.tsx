@@ -152,7 +152,13 @@ export function PostPage() {
                   <Badge tone={RECOMMENDATIONS[a.recommendation].tone}>
                     {RECOMMENDATIONS[a.recommendation].label}
                   </Badge>
-                  <Badge tone="brand">{LIFE_EVENTS[a.life_event]}</Badge>
+                  {p.different_event ? (
+                    <Badge tone="slate" title="This post is about a life event this campaign doesn't target.">
+                      Different event: {LIFE_EVENTS[a.life_event]}
+                    </Badge>
+                  ) : (
+                    <Badge tone="brand">{LIFE_EVENTS[a.life_event]}</Badge>
+                  )}
                   <Badge tone={SENSITIVITY[a.sensitivity].tone}>{SENSITIVITY[a.sensitivity].label}</Badge>
                 </div>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
