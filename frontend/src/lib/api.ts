@@ -129,6 +129,8 @@ export const api = {
     download(`/campaigns/${campaignId}/export.csv`, `approved-replies-campaign-${campaignId}.csv`),
 
   post: (id: number) => request<PostDetail>(`/posts/${id}`),
+  /** Sort the post again with the AI (for posts the backup rules sorted). */
+  analyzePost: (id: number) => request<PostDetail>(`/posts/${id}/analyze`, { method: 'POST' }),
   generateDrafts: (id: number, instruction?: string) =>
     request<PostDetail>(`/posts/${id}/drafts`, json({ instruction: instruction || null })),
   markReplied: (id: number) => request<PostDetail>(`/posts/${id}/replied`, { method: 'POST' }),

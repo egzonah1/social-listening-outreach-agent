@@ -7,12 +7,13 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.ai.client import AIError
+from app.ai.rules import RuleBasedLLM
 from app.ai.schemas import DraftSet, DraftVariant, PostTriage, TriageBatch
 from app.connectors.sample import SampleConnector
 from app.core.config import Settings
 from app.db.enums import LifeEvent, OutreachRecommendation, Platform, Sensitivity
-from app.db.models import Campaign, Post
-from app.services.search import create_run, execute_run
+from app.db.models import Campaign, Post, PostAnalysis
+from app.services.search import _predraft, create_run, execute_run
 from app.services.triage import apply_safety_rules, triage_posts
 from tests.fakes import FakeLLM
 
@@ -233,6 +234,49 @@ def test_background_drafting_skips_do_not_contact_and_survives_errors(db: Sessio
 
     assert run.posts_drafted == 0
     assert not any(p.drafts for p in campaign.posts)
+
+
+def analysed_posts(db: Session, models: list[str]) -> tuple[Campaign, list[Post]]:
+    """Posts already sorted by the given models, the first one being the most relevant."""
+    campaign = Campaign(name="Parents", keywords=["baby"], sources=["sample"])
+    posts = make_posts(db, len(models))
+    for i, (post, model) in enumerate(zip(posts, models, strict=True)):
+        post.campaign = campaign
+        post.analysis = PostAnalysis(
+            relevance=95 - i,
+            life_event=LifeEvent.NEW_BABY,
+            sensitivity=Sensitivity.LOW,
+            recommendation=OutreachRecommendation.ENGAGE,
+            reason="r",
+            summary="s",
+            model=model,
+        )
+    db.commit()
+    return campaign, posts
+
+
+def one_draft(schema: type, user: str) -> DraftSet:
+    return DraftSet(variants=[DraftVariant(tone="warm", text="Congratulations!")])
+
+
+def test_automatic_drafts_skip_posts_the_backup_rules_sorted(db: Session) -> None:
+    campaign, posts = analysed_posts(db, ["rules", "rules", "gemini", "gemini", "gemini"])
+    run = create_run(db, campaign)
+
+    _predraft(db, run, FakeLLM(responder=one_draft), model="m", limit=2)
+
+    drafted = [p for p in posts if p.drafts]
+    assert [p.analysis.model for p in drafted if p.analysis] == ["gemini", "gemini"]
+    assert run.posts_drafted == 2
+
+
+def test_rules_only_mode_still_writes_automatic_drafts(db: Session) -> None:
+    campaign, posts = analysed_posts(db, ["rules", "rules"])
+    run = create_run(db, campaign)
+
+    _predraft(db, run, RuleBasedLLM(), model="rules", limit=2)
+
+    assert all(p.drafts for p in posts)
 
 
 def test_four_posts_get_automatic_drafts_by_default(monkeypatch: pytest.MonkeyPatch) -> None:

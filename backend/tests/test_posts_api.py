@@ -71,6 +71,21 @@ def test_inbox_hides_do_not_contact_and_sorts_by_relevance(
     assert scores == sorted(scores, reverse=True)
 
 
+def test_a_post_sorted_by_the_backup_rules_can_be_sorted_again_with_the_ai(
+    client: TestClient, db: Session, campaign_with_posts: dict[str, Any]
+) -> None:
+    cid = campaign_with_posts["campaign"]["id"]
+    post_id = client.get(f"/api/campaigns/{cid}/posts").json()["items"][0]["id"]
+    post = db.get(Post, post_id)
+    assert post is not None and post.analysis is not None
+    post.analysis.model = "rules"
+    db.commit()
+
+    detail = client.post(f"/api/posts/{post_id}/analyze").json()
+
+    assert detail["analysis"]["model"] != "rules"
+
+
 def test_posts_say_when_the_author_limited_replies(
     client: TestClient, db: Session, campaign_with_posts: dict[str, Any]
 ) -> None:

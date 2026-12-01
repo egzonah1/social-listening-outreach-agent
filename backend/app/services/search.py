@@ -18,8 +18,10 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.ai.client import AIError, StructuredLLM
+from app.ai.rules import RuleBasedLLM
 from app.connectors.base import ConnectorError, NormalizedPost
 from app.connectors.registry import ConnectorFactory, get_connector
+from app.core.config import RULES_MODEL
 from app.db.enums import DraftStatus, OutreachRecommendation, Platform, RunStatus
 from app.db.models import Campaign, Draft, Post, PostAnalysis, SearchRun
 from app.services.blocklist import drop_blocked
@@ -111,17 +113,23 @@ def _triage_run_posts(db: Session, run: SearchRun, ai: StructuredLLM | None, mod
 def _predraft(db: Session, run: SearchRun, ai: StructuredLLM, model: str, limit: int) -> None:
     """Write replies for the most relevant posts now, so they're ready when someone opens them.
 
-    Only posts the triage says may be contacted, best first. A failure on one post
-    doesn't stop the others; the reviewer can still ask for drafts on demand.
+    Only posts the triage says may be contacted, best first. Posts the backup keyword
+    rules sorted (because the AI was unavailable) are skipped, so the drafts go to posts
+    the AI actually checked; when the app runs on rules alone, nothing is skipped.
+    A failure on one post doesn't stop the others; the reviewer can still ask for
+    drafts on demand.
     """
+    conditions = [
+        Post.campaign_id == run.campaign_id,
+        PostAnalysis.recommendation != OutreachRecommendation.DO_NOT_CONTACT,
+        ~Post.drafts.any(Draft.status == DraftStatus.SUGGESTED),
+    ]
+    if not isinstance(ai, RuleBasedLLM):
+        conditions.append(PostAnalysis.model != RULES_MODEL)
     candidates = db.scalars(
         select(Post)
         .join(Post.analysis)
-        .where(
-            Post.campaign_id == run.campaign_id,
-            PostAnalysis.recommendation != OutreachRecommendation.DO_NOT_CONTACT,
-            ~Post.drafts.any(Draft.status == DraftStatus.SUGGESTED),
-        )
+        .where(*conditions)
         .order_by(
             different_event_rank(run.campaign.life_events or []),
             PostAnalysis.relevance.desc(),
