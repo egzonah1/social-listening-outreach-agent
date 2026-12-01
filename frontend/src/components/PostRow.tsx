@@ -55,7 +55,13 @@ export function PostRow({ post }: { post: Post }) {
               <Badge tone={RECOMMENDATIONS[a.recommendation].tone}>
                 {RECOMMENDATIONS[a.recommendation].label}
               </Badge>
-              <Badge tone="brand">{LIFE_EVENTS[a.life_event]}</Badge>
+              {post.different_event ? (
+                <Badge tone="slate" title="This post is about a life event this campaign doesn't target.">
+                  Different event: {LIFE_EVENTS[a.life_event]}
+                </Badge>
+              ) : (
+                <Badge tone="brand">{LIFE_EVENTS[a.life_event]}</Badge>
+              )}
               {a.sensitivity !== 'low' && (
                 <Badge tone={SENSITIVITY[a.sensitivity].tone}>
                   {SENSITIVITY[a.sensitivity].label}

@@ -142,6 +142,14 @@ class Post(TimestampMixin, Base):
         order_by="Draft.id",
     )
 
+    @property
+    def different_event(self) -> bool:
+        """The AI found a life event the campaign isn't looking for (see services/matching)."""
+        from app.services.matching import is_different_event
+
+        detected = self.analysis.life_event if self.analysis else None
+        return is_different_event(self.campaign.life_events or [], detected)
+
 
 class PostAnalysis(TimestampMixin, Base):
     """The AI triage result for one post."""

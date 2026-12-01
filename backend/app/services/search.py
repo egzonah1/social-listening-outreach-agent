@@ -24,6 +24,7 @@ from app.db.enums import DraftStatus, OutreachRecommendation, Platform, RunStatu
 from app.db.models import Campaign, Draft, Post, PostAnalysis, SearchRun
 from app.services.blocklist import drop_blocked
 from app.services.drafts import generate_drafts
+from app.services.matching import different_event_rank
 from app.services.triage import triage_posts
 
 logger = logging.getLogger(__name__)
@@ -121,7 +122,11 @@ def _predraft(db: Session, run: SearchRun, ai: StructuredLLM, model: str, limit:
             PostAnalysis.recommendation != OutreachRecommendation.DO_NOT_CONTACT,
             ~Post.drafts.any(Draft.status == DraftStatus.SUGGESTED),
         )
-        .order_by(PostAnalysis.relevance.desc(), Post.posted_at.desc())
+        .order_by(
+            different_event_rank(run.campaign.life_events or []),
+            PostAnalysis.relevance.desc(),
+            Post.posted_at.desc(),
+        )
         .limit(limit)
     ).all()
     for post in candidates:
