@@ -145,6 +145,7 @@ class BlueskyConnector:
             reply_count=post.get("replyCount", 0),
             repost_count=post.get("repostCount", 0),
             matched_keyword=query,
+            replies_limited=_replies_limited(post),
         )
 
 
@@ -165,3 +166,15 @@ def _parse_datetime(value: str | None) -> datetime:
         return datetime.now(UTC)
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def _replies_limited(post: dict[str, Any]) -> bool:
+    """True when the author limited who may reply.
+
+    Bluesky sends a `threadgate` with a thread's first post when its author chose
+    who may reply (for example only people they follow), and `viewer.replyDisabled`
+    when the account the app searches with can't reply, which also covers replies
+    inside such a thread.
+    """
+    viewer = post.get("viewer") or {}
+    return bool(post.get("threadgate")) or bool(viewer.get("replyDisabled"))

@@ -69,6 +69,7 @@ class PostRead(BaseModel):
     repost_count: int
     matched_keyword: str | None
     is_sample: bool
+    replies_limited: bool
     status: PostStatus
     analysis: AnalysisRead | None
 
