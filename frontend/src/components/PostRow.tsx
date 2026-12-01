@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { isRulesModel, timeAgo } from '../lib/format'
 import { LIFE_EVENTS, PLATFORMS, POST_STATUS, RECOMMENDATIONS, SENSITIVITY } from '../lib/labels'
 import type { Post } from '../lib/types'
+import { RepliesLimitedBadge } from './RepliesLimited'
 import { Avatar, Badge } from './ui'
 
 /** Green for a strong match, amber for a maybe, grey for a weak one. */
@@ -65,6 +66,7 @@ export function PostRow({ post }: { post: Post }) {
             <Badge>Waiting for sorting</Badge>
           )}
           {post.status !== 'new' && <Badge tone={status.tone}>{status.label}</Badge>}
+          {post.replies_limited && <RepliesLimitedBadge />}
           <span className="ml-1 inline-flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
             {post.is_sample ? (
               <span className="inline-flex items-center gap-1" title="Hand-written demo post, not a real person">

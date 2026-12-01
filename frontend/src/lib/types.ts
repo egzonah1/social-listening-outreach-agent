@@ -104,6 +104,8 @@ export interface Post {
   repost_count: number
   matched_keyword: string | null
   is_sample: boolean
+  /** The author lets only some people reply (Bluesky). */
+  replies_limited: boolean
   status: PostStatus
   analysis: Analysis | null
 }

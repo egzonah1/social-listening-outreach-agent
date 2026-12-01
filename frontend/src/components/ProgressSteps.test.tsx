@@ -19,6 +19,7 @@ const base = {
   repost_count: 0,
   matched_keyword: null,
   is_sample: true,
+  replies_limited: false,
   status: 'new',
   analysis: null,
   drafts: [],
